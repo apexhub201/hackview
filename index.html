@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>K12Online Secure Exam — Sinh học 10 (v5.2)</title>
+  <title>K12Online Secure Exam — Sinh học 10 (v6.0 ANTI-BYPASS)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -167,7 +167,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">K12Online Secure Exam</h1>
-            <span class="font-mono text-[11px] px-2 py-0.5 rounded border border-white/20 bg-obsidian-elevated text-white">v5.2 FIXED</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded border border-white/20 bg-obsidian-elevated text-white">v6.0 ANTI-BYPASS</span>
           </div>
           <p class="text-xs text-obsidian-muted mt-0.5">Kiểm tra Sinh học 10 — Chủ đề: Tế bào nhân thực (10 câu hỏi)</p>
         </div>
@@ -277,9 +277,15 @@
 
         <!-- Pre-flight Technical Check -->
         <section class="bg-obsidian-surface border border-obsidian-border rounded-xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-white uppercase tracking-wider">2. Kiểm tra môi trường &amp; Anti-Bypass</h2>
-            <span id="preflight-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-success/10 text-obsidian-success border border-obsidian-success/30">AN TOÀN</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-rescan-api"
+                class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-obsidian-elevated border border-obsidian-border text-obsidian-muted hover:text-white hover:border-zinc-500 transition-colors">
+                Quét lại API
+              </button>
+              <span id="preflight-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-success/10 text-obsidian-success border border-obsidian-success/30">AN TOÀN</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
@@ -301,16 +307,19 @@
             </div>
           </div>
 
-          <!-- Userscript Tamper Warning -->
-          <div id="integrity-warning" class="hidden p-3 rounded-lg bg-obsidian-danger/10 border border-obsidian-danger/40 text-xs text-obsidian-danger flex items-start gap-2.5">
-            <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-            <div>
-              <strong class="block">Phát hiện Script / Extension đang can thiệp trình duyệt:</strong>
-              Hệ thống phát hiện có Userscript đang ghi đè trạng thái ẩn tab/tiêu điểm. Vui lòng tắt tiện ích can thiệp trước khi thi để tránh bị tính vi phạm.
+          <!-- Userscript Tamper Warning (with Forensic Codes) -->
+          <div id="integrity-warning" class="hidden p-3.5 rounded-lg bg-obsidian-danger/10 border border-obsidian-danger/40 text-xs text-obsidian-danger space-y-2">
+            <div class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <div>
+                <strong class="block">Phát hiện Script / Extension đang can thiệp trình duyệt:</strong>
+                <span class="text-obsidian-danger/90">Hệ thống kiểm định đa tầng phát hiện dấu vết Userscript giả mạo API hoặc chặn sự kiện. Vui lòng tắt tiện ích can thiệp rồi bấm <em>Quét lại API</em>.</span>
+              </div>
             </div>
+            <div id="integrity-codes-list" class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]"></div>
           </div>
 
           <!-- Multi-monitor Warning -->
@@ -339,11 +348,11 @@
           <div class="space-y-2.5 text-xs text-obsidian-muted leading-relaxed">
             <div class="flex items-start gap-2.5">
               <span class="w-1.5 h-1.5 rounded-full bg-white mt-1.5 shrink-0"></span>
-              <p><strong class="text-white">Cơ chế Blackout chống chụp màn hình:</strong> Khi bấm <span class="font-mono text-white">PrintScreen</span>, <span class="font-mono text-white">Win+Shift+S</span>, <span class="font-mono text-white">Cmd+Shift+3/4/5</span>, chạm 3 ngón tay trên điện thoại, hoặc rời cửa sổ thi, đề thi sẽ lập tức <strong>phủ đen toàn bộ (#000000)</strong>, xóa Clipboard và tính 1 lỗi gian lận.</p>
+              <p><strong class="text-white">Kiểm định Anti-Bypass v6.0:</strong> Đối chiếu đa ngữ cảnh qua <span class="font-mono text-white">Clean iframe</span>, kiểm tra thuộc tính <span class="font-mono text-white">.prototype</span> của hàm gốc, đo xung đồng hồ độc lập bằng <span class="font-mono text-white">Module Web Worker</span> và thăm dò sự kiện tổng hợp chống nuốt <span class="font-mono text-white">blur/copy</span>.</p>
             </div>
             <div class="flex items-start gap-2.5">
               <span class="w-1.5 h-1.5 rounded-full bg-obsidian-muted mt-1.5 shrink-0"></span>
-              <p><strong class="text-white">Bảo vệ DOM chính xác:</strong> Watermark Canvas tự phục hồi nếu bị xóa hoặc chỉnh ẩn trong Inspector, không tự bắt nhầm khi làm bài bình thường.</p>
+              <p><strong class="text-white">Khiên đen &amp; Bảo vệ DOM:</strong> Phủ đen tức thì (#000000) khi rời màn hình, chụp ảnh hoặc phát hiện ghi đè CSS mở khóa sao chép; Watermark Canvas tự phục hồi nếu bị ẩn trong Inspector.</p>
             </div>
           </div>
 
@@ -418,6 +427,22 @@
               <div class="space-y-2.5 pt-1">
                 <label class="flex items-center justify-between p-3 rounded-lg bg-obsidian-bg border border-obsidian-border cursor-pointer">
                   <div>
+                    <div class="text-xs font-medium text-white">Chặn vào thi nếu phát hiện Script can thiệp</div>
+                    <div class="text-[11px] text-obsidian-muted">Khóa cổng vào thi khi phát hiện Userscript / Hook API</div>
+                  </div>
+                  <input id="cfg-block-tampered" type="checkbox" checked class="w-4 h-4 accent-white rounded cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-lg bg-obsidian-bg border border-obsidian-border cursor-pointer">
+                  <div>
+                    <div class="text-xs font-medium text-white">Render câu hỏi bằng Canvas — Chống copy tuyệt đối</div>
+                    <div class="text-[11px] text-obsidian-muted">Vẽ nội dung câu hỏi lên Canvas HD (không có DOM text)</div>
+                  </div>
+                  <input id="cfg-canvas-questions" type="checkbox" class="w-4 h-4 accent-white rounded cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-lg bg-obsidian-bg border border-obsidian-border cursor-pointer">
+                  <div>
                     <div class="text-xs font-medium text-white">Khiên Đen Chống Chụp Màn Hình</div>
                     <div class="text-[11px] text-obsidian-muted">Phủ đen 100%, xóa Clipboard &amp; tính gian lận</div>
                   </div>
@@ -463,8 +488,8 @@
     </div>
 
     <footer class="pt-4 border-t border-obsidian-border flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-obsidian-muted font-mono">
-      <span>K12ONLINE HARDENED ANTI-CHEAT ENGINE v5.2</span>
-      <span>BLACKOUT SHIELD • DOM SELF-HEALING • ZERO FALSE POSITIVES</span>
+      <span>K12ONLINE HARDENED ANTI-CHEAT ENGINE v6.0 ANTI-BYPASS</span>
+      <span>CROSS-REALM AUDIT • MODULE WORKER HEARTBEAT • ZERO FALSE POSITIVES</span>
     </footer>
   </main>
 
@@ -515,7 +540,7 @@
             </div>
             <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] px-2 py-0.5 rounded bg-obsidian-surface border border-obsidian-border text-obsidian-success">
               <span class="w-1.5 h-1.5 rounded-full bg-obsidian-success"></span>
-              SHIELD ACTIVE
+              ANTI-BYPASS v6.0
             </span>
           </div>
           <div class="flex items-center gap-1 p-1 rounded-lg bg-obsidian-surface border border-obsidian-border">
@@ -662,6 +687,10 @@
           <span class="text-obsidian-muted block text-[11px]">Thiết bị / Trình duyệt</span>
           <strong id="rep-ua" class="font-mono text-obsidian-muted font-normal mt-0.5 block truncate">—</strong>
         </div>
+        <div id="rep-tamper-row" class="hidden sm:col-span-2 pt-2 border-t border-obsidian-border">
+          <span class="text-obsidian-danger block text-[11px] font-semibold uppercase tracking-wider">Dấu vết can thiệp API (Forensic Codes)</span>
+          <div id="rep-tamper-codes" class="flex flex-wrap gap-1.5 mt-1.5 font-mono text-[10px]"></div>
+        </div>
       </div>
     </section>
 
@@ -792,7 +821,11 @@
     (() => {
       'use strict';
 
-      const NATIVE_HAS_FOCUS = Document.prototype.hasFocus;
+      // =========================================================================
+      // LAYER 1: EARLY BOUND NATIVE CAPTURE (Defeats Function.prototype.call/apply)
+      // =========================================================================
+      const NATIVE_HAS_FOCUS_BOUND = Document.prototype.hasFocus.bind(document);
+      const NATIVE_HAS_OWN = Object.prototype.hasOwnProperty;
 
       // =========================================================================
       // 1. QUESTION BANK (10 BIOLOGY 10 QUESTIONS - EUKARYOTIC CELLS)
@@ -914,7 +947,10 @@
         resolution: '',
         multiMonitor: false,
         apiIntegrityOk: true,
+        detectedTamperCodes: [],
         integrityAlerted: false,
+        cssUnlockAlerted: false,
+        clockSpoofAlerted: false,
         studentName: '',
         ssoId: '',
         config: {
@@ -923,6 +959,8 @@
           durationMinutes: 10,
           answerPolicy: 'timed',
           examPassword: 'K12BIO10',
+          blockTampered: true,
+          canvasQuestions: false,
           blackoutEnabled: true,
           antiDebugEnabled: true,
           strictMouseEnabled: false,
@@ -953,6 +991,9 @@
         watermarkInterval: null,
         domObserver: null,
         lastDomTamperTs: 0,
+        heartbeatWorker: null,
+        heartbeatWorkerUrl: null,
+        examStartMainTs: 0,
         submitReason: '',
         lockCountdownInterval: null,
         mediaStream: null,
@@ -1005,11 +1046,294 @@
         return !$('modal-violation').classList.contains('hidden') || !$('modal-multitab').classList.contains('hidden');
       }
 
-      function safeHasFocus() {
+      function addTamperCode(code) {
+        if (code && !state.detectedTamperCodes.includes(code)) {
+          state.detectedTamperCodes.push(code);
+        }
+      }
+
+      // =========================================================================
+      // LAYER 3: CLEAN EPHEMERAL IFRAME CROSS-REALM HELPER
+      // Attached to document.documentElement (NOT document.body -> zero DOM observer trigger)
+      // =========================================================================
+      function withCleanRealm(cb) {
+        let iframe = null;
         try {
-          return NATIVE_HAS_FOCUS.call(document);
+          iframe = document.createElement('iframe');
+          iframe.setAttribute('aria-hidden', 'true');
+          iframe.style.cssText = 'display:none;width:0;height:0;border:0;position:fixed;left:-9999px;top:-9999px';
+          document.documentElement.appendChild(iframe);
+          const cw = iframe.contentWindow;
+          if (!cw || !cw.Function || !cw.Document) return null;
+          return cb(cw);
         } catch (_) {
-          return document.hasFocus();
+          return null;
+        } finally {
+          if (iframe && iframe.parentNode) {
+            try { iframe.parentNode.removeChild(iframe); } catch (_) {}
+          }
+        }
+      }
+
+      // Layer 1 + Layer 3 Combined Focus Check
+      function safeHasFocus() {
+        let boundFocused = true;
+        try {
+          boundFocused = !!NATIVE_HAS_FOCUS_BOUND();
+        } catch (_) {
+          try { boundFocused = !!document.hasFocus(); } catch (_) { boundFocused = true; }
+        }
+        if (!boundFocused) return false;
+
+        // Cross-check using clean ephemeral iframe's Document.prototype.hasFocus
+        const crossFocused = withCleanRealm((cw) => {
+          const cleanHasFocus = cw.Document && cw.Document.prototype && cw.Document.prototype.hasFocus;
+          if (typeof cleanHasFocus === 'function') {
+            return !!cleanHasFocus.call(document);
+          }
+          return true;
+        });
+
+        return crossFocused === false ? false : boundFocused;
+      }
+
+      // =========================================================================
+      // LAYERS 2, 3, 4 & 5: COMPREHENSIVE FORENSIC INTEGRITY AUDIT
+      // =========================================================================
+      function runForensicIntegrityAudit() {
+        const codes = [];
+        const pushCode = (c) => {
+          if (!codes.includes(c)) codes.push(c);
+        };
+
+        const hiddenDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+        const visDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+
+        const targets = [
+          { name: 'Function.toString', fn: Function.prototype.toString },
+          { name: 'Function.call', fn: Function.prototype.call },
+          { name: 'Function.apply', fn: Function.prototype.apply },
+          { name: 'hasFocus', fn: Document.prototype.hasFocus },
+          { name: 'addEventListener', fn: EventTarget.prototype.addEventListener },
+          { name: 'Date.now', fn: Date.now },
+          { name: 'Performance.now', fn: window.Performance && Performance.prototype.now },
+          { name: 'Document.hidden', fn: hiddenDesc && hiddenDesc.get },
+          { name: 'Document.visibilityState', fn: visDesc && visDesc.get },
+        ];
+
+        // LAYER 2: Non-Constructor .prototype Forensic Audit
+        for (let i = 0; i < targets.length; i++) {
+          const t = targets[i];
+          if (typeof t.fn === 'function') {
+            try {
+              if (NATIVE_HAS_OWN.call(t.fn, 'prototype')) {
+                pushCode(`PROTO_LEAK:${t.name}`);
+              }
+            } catch (_) {}
+          }
+        }
+
+        // LAYER 3: Clean Ephemeral iframe Cross-Realm [native code] Audit
+        withCleanRealm((cw) => {
+          const cleanToString = cw.Function.prototype.toString;
+          for (let i = 0; i < targets.length; i++) {
+            const t = targets[i];
+            if (typeof t.fn === 'function') {
+              try {
+                const str = cleanToString.call(t.fn);
+                if (!str.includes('[native code]')) {
+                  pushCode(`CROSS_REALM:${t.name}`);
+                }
+              } catch (_) {}
+            }
+          }
+        });
+
+        // LAYER 4: Synthetic Event Delivery Probes (Defeats addEventListener swallowing & capture stopImmediatePropagation)
+        // Probe A: detached div 'copy'
+        try {
+          let copyFired = false;
+          const probeDiv = document.createElement('div');
+          probeDiv.addEventListener('copy', () => { copyFired = true; });
+          probeDiv.dispatchEvent(new Event('copy'));
+          if (!copyFired) pushCode('EVENT_HIJACK:copy');
+        } catch (_) {}
+
+        // Probe B: EventTarget 'visibilitychange'
+        try {
+          let visFired = false;
+          const probeTarget = new EventTarget();
+          probeTarget.addEventListener('visibilitychange', () => { visFired = true; });
+          probeTarget.dispatchEvent(new Event('visibilitychange'));
+          if (!visFired) pushCode('EVENT_HIJACK:visibilitychange');
+        } catch (_) {}
+
+        // Probe C: one-shot window 'blur' probe with token (real blur listener ignores !e.isTrusted)
+        try {
+          let blurFired = false;
+          const token = 'k12_' + Math.random().toString(36).slice(2);
+          const onProbeBlur = (e) => {
+            if (!e.isTrusted && e.__k12Probe === token) {
+              blurFired = true;
+            }
+          };
+          window.addEventListener('blur', onProbeBlur);
+          const ev = new Event('blur');
+          ev.__k12Probe = token;
+          window.dispatchEvent(ev);
+          window.removeEventListener('blur', onProbeBlur);
+          if (!blurFired) pushCode('EVENT_HIJACK:window.blur');
+        } catch (_) {}
+
+        // LAYER 5: API Fingerprint Checks
+        try {
+          if (
+            Object.getOwnPropertyDescriptor(document, 'hidden') ||
+            Object.getOwnPropertyDescriptor(document, 'visibilityState')
+          ) {
+            pushCode('OWN_PROP_OVERRIDE');
+          }
+        } catch (_) {}
+
+        try {
+          if (Date.prototype.constructor !== window.Date) {
+            pushCode('DATE_PROXY');
+          }
+        } catch (_) {}
+
+        try {
+          if (
+            typeof BroadcastChannel === 'function' &&
+            BroadcastChannel.prototype[Symbol.toStringTag] !== 'BroadcastChannel'
+          ) {
+            pushCode('FAKE_BROADCAST_CHANNEL');
+          }
+        } catch (_) {}
+
+        codes.forEach(addTamperCode);
+        return codes;
+      }
+
+      function renderGateIntegrityStatus(codes) {
+        const isClean = codes.length === 0;
+        state.apiIntegrityOk = isClean;
+
+        const infoEl = $('info-integrity');
+        const badgeEl = $('preflight-badge');
+        const warnEl = $('integrity-warning');
+        const listEl = $('integrity-codes-list');
+
+        if (isClean) {
+          infoEl.textContent = 'Nguyên bản';
+          infoEl.classList.remove('text-obsidian-danger');
+          infoEl.classList.add('text-obsidian-success');
+          badgeEl.textContent = 'AN TOÀN';
+          badgeEl.className = 'font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-success/10 text-obsidian-success border border-obsidian-success/30';
+          warnEl.classList.add('hidden');
+          listEl.innerHTML = '';
+        } else {
+          infoEl.textContent = `Bị can thiệp (${codes.length})`;
+          infoEl.classList.remove('text-obsidian-success');
+          infoEl.classList.add('text-obsidian-danger');
+          badgeEl.textContent = 'CẢNH BÁO';
+          badgeEl.className = 'font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-danger/10 text-obsidian-danger border border-obsidian-danger/30';
+          warnEl.classList.remove('hidden');
+          listEl.innerHTML = codes.map((c) =>
+            `<span class="px-2 py-0.5 rounded bg-obsidian-bg border border-obsidian-danger/40 text-obsidian-danger">${c}</span>`
+          ).join('');
+        }
+      }
+
+      // =========================================================================
+      // LAYER 6: INDEPENDENT MODULE WEB WORKER HEARTBEAT & CLOCK-SPOOFING WATCHDOG
+      // =========================================================================
+      function startHeartbeatWorker() {
+        stopHeartbeatWorker();
+        state.examStartMainTs = Date.now();
+        state.clockSpoofAlerted = false;
+
+        try {
+          const workerCode = `
+            let startTs = Date.now();
+            let lastTs = startTs;
+            let tickCount = 0;
+
+            self.onmessage = (e) => {
+              if (e.data && e.data.type === 'RESET_BASELINE') {
+                startTs = Date.now();
+                lastTs = startTs;
+                tickCount = 0;
+              }
+            };
+
+            setInterval(() => {
+              const now = Date.now();
+              const gapMs = now - lastTs;
+              lastTs = now;
+              tickCount += 1;
+
+              if (gapMs > 3200) {
+                self.postMessage({ type: 'FREEZE', gapMs });
+              }
+              if (tickCount % 2 === 0) {
+                self.postMessage({ type: 'DRIFT_CHECK', workerElapsed: now - startTs });
+              }
+            }, 1000);
+          `;
+          const blob = new Blob([workerCode], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          state.heartbeatWorkerUrl = url;
+          const worker = new Worker(url, { type: 'module' });
+          state.heartbeatWorker = worker;
+
+          worker.onmessage = (e) => {
+            if (state.phase !== 'exam') return;
+            const msg = e.data;
+            if (!msg) return;
+
+            if (msg.type === 'FREEZE') {
+              if (Date.now() < state.graceUntil || isViolationModalOpen()) return;
+              const sec = (msg.gapMs / 1000).toFixed(1);
+              recordViolation(
+                'Đóng băng tab nền / Rời ứng dụng (Worker Heartbeat)',
+                `Phát hiện tiến trình bị tạm dừng ${sec}s do đẩy trình duyệt xuống nền hoặc khóa màn hình`
+              );
+            } else if (msg.type === 'DRIFT_CHECK') {
+              if (state.clockSpoofAlerted || Date.now() < state.graceUntil || isViolationModalOpen()) return;
+              const mainElapsed = Date.now() - state.examStartMainTs;
+              const divergence = Math.abs(msg.workerElapsed - mainElapsed);
+              if (divergence > 1800) {
+                state.clockSpoofAlerted = true;
+                addTamperCode('CLOCK_SPOOF:WorkerDrift');
+                recordViolation(
+                  'Giả mạo đồng hồ hệ thống (Clock Spoofing)',
+                  `Phát hiện sai lệch thời gian ${(divergence / 1000).toFixed(1)}s giữa luồng chính và Module Worker độc lập`
+                );
+              }
+            }
+          };
+        } catch (_) {
+          // Graceful fallback if browser restricts Blob Module Workers
+        }
+      }
+
+      function resetWorkerBaseline() {
+        state.examStartMainTs = Date.now();
+        if (state.heartbeatWorker) {
+          try {
+            state.heartbeatWorker.postMessage({ type: 'RESET_BASELINE' });
+          } catch (_) {}
+        }
+      }
+
+      function stopHeartbeatWorker() {
+        if (state.heartbeatWorker) {
+          try { state.heartbeatWorker.terminate(); } catch (_) {}
+          state.heartbeatWorker = null;
+        }
+        if (state.heartbeatWorkerUrl) {
+          try { URL.revokeObjectURL(state.heartbeatWorkerUrl); } catch (_) {}
+          state.heartbeatWorkerUrl = null;
         }
       }
 
@@ -1039,7 +1363,7 @@
       }
 
       // =========================================================================
-      // 5. DYNAMIC CANVAS WATERMARK + TRUE-STATE DOM SELF-HEALING (NO RACE BUG)
+      // 5. DYNAMIC CANVAS WATERMARK + TRUE-STATE DOM SELF-HEALING
       // =========================================================================
       function ensureProtectedNodes() {
         let canvas = $('watermark-canvas');
@@ -1109,7 +1433,6 @@
         }
       }
 
-      // Kiểm tra trạng thái THỰC TẾ của lớp bảo vệ (không bao giờ bắt nhầm khi code tự vẽ lại)
       function isProtectedDomTampered() {
         const wm = $('watermark-canvas');
         const shield = $('blackout-shield');
@@ -1125,7 +1448,6 @@
           return true;
         }
 
-        // Nếu ai đó chèn inline style để vô hiệu hóa lớp màn đen
         if (shield.style.display === 'none' || shield.style.visibility === 'hidden' || shield.style.opacity === '0') {
           return true;
         }
@@ -1169,22 +1491,8 @@
       }
 
       // =========================================================================
-      // 6. SAFE ANTI-BYPASS, ANTI-DEVTOOLS & SPLIT-SCREEN WATCHDOG
+      // 6. SAFE ANTI-BYPASS, CSS OVERRIDE, ANTI-DEVTOOLS & FOCUS WATCHDOG
       // =========================================================================
-      function checkApiIntegrity() {
-        try {
-          const ownHidden = Object.getOwnPropertyDescriptor(document, 'hidden');
-          const ownVis = Object.getOwnPropertyDescriptor(document, 'visibilityState');
-          if (ownHidden || ownVis) return false;
-
-          const hasFocusStr = Function.prototype.toString.call(document.hasFocus);
-          if (!hasFocusStr.includes('[native code]')) return false;
-          return true;
-        } catch (_) {
-          return true;
-        }
-      }
-
       function captureWindowBaseline() {
         state.baselineInnerW = window.innerWidth;
         state.baselineInnerH = window.innerHeight;
@@ -1205,18 +1513,38 @@
             return;
           }
 
-          // 1. Quét Userscript can thiệp (chỉ báo 1 lần duy nhất)
-          if (state.config.antiDebugEnabled && !state.integrityAlerted && !checkApiIntegrity()) {
-            state.apiIntegrityOk = false;
-            state.integrityAlerted = true;
-            recordViolation(
-              'Phát hiện Script can thiệp (Anti-Bypass)',
-              'Phát hiện Userscript/Extension đang giả mạo trạng thái tab. Vui lòng tắt tiện ích can thiệp.'
-            );
-            return;
+          // 1. Quét Userscript can thiệp (Forensic Audit đa tầng — báo 1 lần)
+          if (state.config.antiDebugEnabled && !state.integrityAlerted) {
+            const codes = runForensicIntegrityAudit();
+            if (codes.length > 0) {
+              state.apiIntegrityOk = false;
+              state.integrityAlerted = true;
+              recordViolation(
+                'Phát hiện Script can thiệp (Anti-Bypass)',
+                `Phát hiện Userscript/Extension giả mạo API [${codes.slice(0, 3).join(', ')}]`
+              );
+              return;
+            }
           }
 
-          // 2. Quét Focus chủ động (chỉ kích hoạt nếu mất focus liên tiếp 2 nhịp = 800ms sau khi đã từng focus)
+          // 2. LAYER 5: Phát hiện Userscript ghi đè CSS mở khóa bôi đen / sao chép
+          if (state.config.antiDebugEnabled && !state.cssUnlockAlerted) {
+            const examEl = $('screen-exam');
+            if (examEl) {
+              const cs = window.getComputedStyle(examEl);
+              if (cs.userSelect === 'text' || cs.webkitUserSelect === 'text') {
+                state.cssUnlockAlerted = true;
+                addTamperCode('CSS_COPY_UNLOCK');
+                recordViolation(
+                  'Ghi đè CSS chống sao chép (CSS_COPY_UNLOCK)',
+                  'Phát hiện Userscript ghi đè CSS mở khóa bôi đen / sao chép'
+                );
+                return;
+              }
+            }
+          }
+
+          // 3. Quét Focus chủ động (Bound Native + Clean Ephemeral iframe Cross-Check)
           const nowFocused = safeHasFocus();
           if (nowFocused) {
             state.wasFocused = true;
@@ -1231,7 +1559,7 @@
             }
           }
 
-          // 3. Quét DevTools & Chia đôi màn hình (chỉ chạy trên Desktop ngoài iframe)
+          // 4. Quét DevTools & Chia đôi màn hình (chỉ chạy trên Desktop ngoài iframe)
           if (state.config.antiDebugEnabled && state.baselineReady && !state.isMobile && !state.isInIframe) {
             const curDiffW = Math.max(0, window.outerWidth - window.innerWidth);
             const curDiffH = Math.max(0, window.outerHeight - window.innerHeight);
@@ -1294,15 +1622,19 @@
           $('multimonitor-warning').classList.remove('hidden');
         }
 
-        state.apiIntegrityOk = checkApiIntegrity();
-        if (!state.apiIntegrityOk) {
-          $('info-integrity').textContent = 'Bị can thiệp!';
-          $('info-integrity').classList.replace('text-obsidian-success', 'text-obsidian-danger');
-          $('preflight-badge').textContent = 'CẢNH BÁO';
-          $('preflight-badge').className = 'font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-danger/10 text-obsidian-danger border border-obsidian-danger/30';
-          $('integrity-warning').classList.remove('hidden');
-        }
+        state.detectedTamperCodes = [];
+        const codes = runForensicIntegrityAudit();
+        renderGateIntegrityStatus(codes);
       }
+
+      $('btn-rescan-api').addEventListener('click', () => {
+        state.detectedTamperCodes = [];
+        const codes = runForensicIntegrityAudit();
+        renderGateIntegrityStatus(codes);
+        if (codes.length === 0) {
+          hideAuthError();
+        }
+      });
 
       async function fetchIP() {
         try {
@@ -1445,6 +1777,8 @@
         state.config.durationMinutes = parseInt($('cfg-duration').value, 10);
         state.config.answerPolicy = $('cfg-answer-policy').value;
         state.config.examPassword = ($('cfg-exam-pass').value.trim() || 'K12BIO10').toUpperCase();
+        state.config.blockTampered = $('cfg-block-tampered').checked;
+        state.config.canvasQuestions = $('cfg-canvas-questions').checked;
         state.config.blackoutEnabled = $('cfg-blackout').checked;
         state.config.antiDebugEnabled = $('cfg-antidebug').checked;
         state.config.strictMouseEnabled = $('cfg-strict-mouse').checked;
@@ -1466,6 +1800,15 @@
         }
         if (examPass !== state.config.examPassword) {
           showAuthError(`Mật khẩu bài thi không đúng. (Mã hiện tại: ${state.config.examPassword})`);
+          return;
+        }
+
+        // Re-run forensic audit right before entering exam
+        const liveCodes = runForensicIntegrityAudit();
+        renderGateIntegrityStatus(liveCodes);
+
+        if (state.config.blockTampered && liveCodes.length > 0) {
+          showAuthError(`Từ chối vào thi: Phát hiện Script can thiệp (${liveCodes.slice(0, 3).join(', ')}). Hãy tắt Userscript hoặc bỏ chọn "Chặn vào thi" để kiểm thử.`);
           return;
         }
 
@@ -1502,6 +1845,8 @@
         state.violations = [];
         state.lastViolationTs = 0;
         state.integrityAlerted = false;
+        state.cssUnlockAlerted = false;
+        state.clockSpoofAlerted = false;
         state.baselineReady = false;
         state.timeTotal = state.config.durationMinutes * 60;
         state.timeRemaining = state.timeTotal;
@@ -1520,7 +1865,7 @@
         $('hdr-timer').textContent = formatTime(state.timeRemaining);
 
         $('live-log-body').innerHTML = '';
-        appendLiveLog('Hệ thống', `Kích hoạt phòng thi ${state.examCode} — Blackout Shield: ${state.config.blackoutEnabled ? 'BẬT' : 'TẮT'}`, false);
+        appendLiveLog('Hệ thống', `Kích hoạt phòng thi ${state.examCode} — Anti-Bypass v6.0 | Canvas Q: ${state.config.canvasQuestions ? 'BẬT' : 'TẮT'}`, false);
         if (state.multiMonitor) {
           appendLiveLog('Cảnh báo', 'Thiết bị đang kết nối nhiều màn hình (Extended Display)', true);
         }
@@ -1547,6 +1892,7 @@
 
         startDomSelfHealing();
         startSecurityWatchdog();
+        startHeartbeatWorker();
 
         if (state.config.proctorEnabled) {
           $('proctor-widget').classList.remove('hidden');
@@ -1633,9 +1979,60 @@
       }
 
       // =========================================================================
-      // 12. QUESTION RENDERING & NAVIGATION
+      // 12. QUESTION RENDERING (WITH OPTIONAL HIGH-DPI CANVAS MODE) & NAVIGATION
       // =========================================================================
       const LETTERS = ['A', 'B', 'C', 'D'];
+
+      function renderQuestionToCanvas(canvas, text) {
+        const container = canvas.parentElement;
+        const cssWidth = Math.max(240, (container ? container.clientWidth : window.innerWidth - 64));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const fontSize = window.innerWidth < 640 ? 14 : 16;
+        const lineHeight = Math.round(fontSize * 1.55);
+        const font = `500 ${fontSize}px Inter, system-ui, sans-serif`;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.font = font;
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        for (let i = 0; i < words.length; i++) {
+          const testLine = current ? `${current} ${words[i]}` : words[i];
+          if (ctx.measureText(testLine).width > cssWidth - 4 && current) {
+            lines.push(current);
+            current = words[i];
+          } else {
+            current = testLine;
+          }
+        }
+        if (current) lines.push(current);
+
+        const cssHeight = Math.max(lineHeight, lines.length * lineHeight + 6);
+        canvas.style.width = `${cssWidth}px`;
+        canvas.style.height = `${cssHeight}px`;
+        canvas.width = Math.floor(cssWidth * dpr);
+        canvas.height = Math.floor(cssHeight * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssWidth, cssHeight);
+        ctx.font = font;
+        ctx.fillStyle = '#FAFAFA';
+        ctx.textBaseline = 'top';
+
+        lines.forEach((line, i) => {
+          ctx.fillText(line, 0, i * lineHeight + 2);
+        });
+      }
+
+      function redrawAllQuestionCanvases() {
+        if (!state.config.canvasQuestions || state.phase !== 'exam') return;
+        document.querySelectorAll('canvas[data-q-canvas]').forEach((cv) => {
+          renderQuestionToCanvas(cv, cv.dataset.qText || '');
+        });
+      }
 
       function renderQuestionCard(q, idx) {
         const selectedOpt = state.answers[idx];
@@ -1643,6 +2040,10 @@
 
         const card = document.createElement('article');
         card.className = 'bg-obsidian-surface border border-obsidian-border rounded-xl p-5 sm:p-6 space-y-4';
+
+        const questionMarkup = state.config.canvasQuestions
+          ? `<div class="w-full overflow-hidden"><canvas data-q-canvas="1" class="block max-w-full" aria-label="Câu hỏi ${idx + 1}"></canvas></div>`
+          : `<h3 class="text-sm sm:text-base font-medium text-white leading-relaxed">${q.question}</h3>`;
 
         card.innerHTML = `
           <div class="flex items-start justify-between gap-3">
@@ -1662,7 +2063,7 @@
               <span>${isFlagged ? 'Đã đánh dấu' : 'Xem lại'}</span>
             </button>
           </div>
-          <h3 class="text-sm sm:text-base font-medium text-white leading-relaxed">${q.question}</h3>
+          ${questionMarkup}
           <div class="space-y-2.5 pt-1">
             ${q.options.map((opt, oIdx) => {
               const isSelected = selectedOpt === oIdx;
@@ -1682,6 +2083,13 @@
             }).join('')}
           </div>
         `;
+
+        if (state.config.canvasQuestions) {
+          const cv = card.querySelector('canvas[data-q-canvas]');
+          if (cv) {
+            cv.dataset.qText = q.question;
+          }
+        }
 
         card.querySelectorAll('[data-o-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1718,6 +2126,10 @@
             container.appendChild(renderQuestionCard(q, idx));
           });
           $('single-view-nav').classList.add('hidden');
+        }
+
+        if (state.config.canvasQuestions) {
+          requestAnimationFrame(redrawAllQuestionCanvases);
         }
       }
 
@@ -1805,7 +2217,7 @@
       }
 
       // =========================================================================
-      // 13. HARDENED ANTI-SCREENSHOT & ANTI-CHEATING ENGINE
+      // 13. HARDENED ANTI-SCREENSHOT & ANTI-CHEATING ENGINE (isTrusted GUARDED)
       // =========================================================================
       function recordViolation(type, detail, bypassDebounce = false) {
         if (state.phase !== 'exam') return;
@@ -1853,6 +2265,7 @@
         state.graceUntil = Date.now() + 2000;
         state.wasFocused = true;
         state.lostFocusTicks = 0;
+        resetWorkerBaseline();
 
         if (state.phase === 'exam' && !document.fullscreenElement) {
           await requestFullscreenSafe();
@@ -1862,14 +2275,16 @@
         }, 700);
       });
 
-      document.addEventListener('visibilitychange', () => {
+      document.addEventListener('visibilitychange', (e) => {
+        if (!e.isTrusted) return;
         if (state.phase === 'exam' && document.hidden && Date.now() >= state.graceUntil) {
           engageBlackout(false);
           recordViolation('Rời màn hình thi', 'Chuyển tab, thu nhỏ trình duyệt hoặc khóa màn hình');
         }
       });
 
-      window.addEventListener('blur', () => {
+      window.addEventListener('blur', (e) => {
+        if (!e.isTrusted) return;
         if (state.phase === 'exam' && Date.now() >= state.graceUntil) {
           state.wasFocused = false;
           engageBlackout(false);
@@ -1877,7 +2292,8 @@
         }
       });
 
-      window.addEventListener('focus', () => {
+      window.addEventListener('focus', (e) => {
+        if (!e.isTrusted) return;
         if (state.phase === 'exam') {
           state.wasFocused = true;
           state.lostFocusTicks = 0;
@@ -1917,6 +2333,7 @@
       }, { passive: false });
 
       document.addEventListener('contextmenu', (e) => {
+        if (!e.isTrusted) return;
         if (state.phase === 'exam') {
           e.preventDefault();
           recordViolation('Thao tác bị cấm', 'Nhấn chuột phải trong phòng thi');
@@ -1925,6 +2342,7 @@
 
       ['copy', 'cut', 'paste'].forEach((evt) => {
         document.addEventListener(evt, (e) => {
+          if (!e.isTrusted) return;
           if (state.phase === 'exam') {
             e.preventDefault();
             poisonClipboard();
@@ -1953,6 +2371,7 @@
       }
 
       document.addEventListener('keydown', (e) => {
+        if (!e.isTrusted) return;
         if (state.phase !== 'exam') return;
 
         const key = e.key;
@@ -1995,6 +2414,7 @@
       }, true);
 
       document.addEventListener('keyup', (e) => {
+        if (!e.isTrusted) return;
         if (state.phase !== 'exam') return;
 
         if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
@@ -2016,6 +2436,7 @@
       window.addEventListener('resize', () => {
         if (state.phase === 'exam') {
           drawWatermarkCanvas();
+          redrawAllQuestionCanvases();
         }
       });
 
@@ -2047,6 +2468,7 @@
         clearInterval(state.watermarkInterval);
         stopSecurityWatchdog();
         stopDomSelfHealing();
+        stopHeartbeatWorker();
         stopProctoringMedia();
         releaseBlackout();
 
@@ -2086,8 +2508,21 @@
         $('rep-code-mode').textContent = `${state.examCode} • Thi ${state.config.mode}`;
         $('rep-time-spent').textContent = `${formatTime(spentSec)} / ${formatTime(state.timeTotal)}`;
         $('rep-ip').textContent = state.ip;
-        $('rep-session').textContent = `${state.sessionId} • API: ${state.apiIntegrityOk ? 'OK' : 'TAMPERED'}`;
+        $('rep-session').textContent = `${state.sessionId} • API: ${state.detectedTamperCodes.length === 0 ? 'OK' : 'TAMPERED'}`;
         $('rep-ua').textContent = `${state.device} • ${state.browser} (${state.resolution})${state.multiMonitor ? ' [Multi-Screen]' : ''}`;
+
+        // Render forensic tamper codes on Screen 3 if any were detected
+        const tamperRow = $('rep-tamper-row');
+        const tamperList = $('rep-tamper-codes');
+        if (state.detectedTamperCodes.length > 0) {
+          tamperRow.classList.remove('hidden');
+          tamperList.innerHTML = state.detectedTamperCodes.map((c) =>
+            `<span class="px-2 py-0.5 rounded bg-obsidian-bg border border-obsidian-danger/40 text-obsidian-danger">${c}</span>`
+          ).join('');
+        } else {
+          tamperRow.classList.add('hidden');
+          tamperList.innerHTML = '';
+        }
 
         const tbody = $('rep-violation-tbody');
         tbody.innerHTML = '';
@@ -2204,7 +2639,7 @@
       $('btn-export-txt').addEventListener('click', () => {
         const lines = [
           '================================================================',
-          '       BIÊN BẢN GIÁM SÁT BÀI THI — K12ONLINE HARDENED v5.2      ',
+          '     BIÊN BẢN GIÁM SÁT BÀI THI — K12ONLINE v6.0 ANTI-BYPASS     ',
           '================================================================',
           `Thí sinh       : ${state.studentName} (${state.ssoId})`,
           `Mã đề          : ${state.examCode}`,
@@ -2213,11 +2648,12 @@
           `Thời gian làm  : ${$('rep-time-spent').textContent}`,
           `Lý do nộp bài  : ${state.submitReason}`,
           '----------------------------------------------------------------',
-          'THÔNG TIN KỸ THUẬT & TOÀN VẸN:',
+          'THÔNG TIN KỸ THUẬT & TOÀN VẸN API:',
           `Địa chỉ IP     : ${state.ip}`,
           `Thiết bị       : ${state.device} | ${state.browser} | ${state.resolution}`,
           `Đa màn hình    : ${state.multiMonitor ? 'CÓ (Cảnh báo)' : 'Không'}`,
-          `Toàn vẹn API   : ${state.apiIntegrityOk ? 'Nguyên bản' : 'PHÁT HIỆN CAN THIỆP SCRIPT'}`,
+          `Toàn vẹn API   : ${state.detectedTamperCodes.length === 0 ? 'Nguyên bản' : 'PHÁT HIỆN CAN THIỆP SCRIPT'}`,
+          `Mã kiểm định   : ${state.detectedTamperCodes.length === 0 ? 'Không có' : state.detectedTamperCodes.join(', ')}`,
           `Session Token  : ${state.sessionId}`,
           '----------------------------------------------------------------',
           `LỊCH SỬ VI PHẠM (${state.violations.length} / ${state.config.maxViolations}):`,
@@ -2246,6 +2682,8 @@
       $('btn-retake').addEventListener('click', () => {
         clearInterval(state.lockCountdownInterval);
         showScreen('gate');
+        state.detectedTamperCodes = [];
+        renderGateIntegrityStatus(runForensicIntegrityAudit());
       });
 
       // =========================================================================
