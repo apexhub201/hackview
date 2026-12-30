@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>K12Online Secure Exam — Sinh học 10</title>
+  <title>K12Online Secure Exam — Sinh học 10 (Hardened v5.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,7 +49,6 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-    /* Custom minimalist scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -65,46 +64,48 @@
       background: #3F3F46;
     }
 
-    /* Disable text selection during exam */
+    /* Chống bôi đen, chống nhấn giữ trên iOS/Android, chống kéo thả */
     .exam-protected {
       user-select: none;
       -webkit-user-select: none;
       -moz-user-select: none;
       -ms-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
     }
 
-    /* Blur shield when violation or focus loss occurs */
-    .blur-shield-active #exam-content-wrapper {
-      filter: blur(18px);
-      opacity: 0.25;
-      pointer-events: none;
-      transition: filter 0.12s ease, opacity 0.12s ease;
+    /* ZERO-LATENCY BLACKOUT SHIELD: Ẩn toàn bộ nội dung đề ngay lập tức (0ms) */
+    body.blackout-active #exam-content-wrapper,
+    body.blackout-active #screen-exam header {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
-
-    /* Watermark layer */
-    #watermark-layer {
+    #blackout-shield {
       position: fixed;
       inset: 0;
-      pointer-events: none;
-      z-index: 30;
-      overflow: hidden;
-      opacity: 0.055;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(4, 1fr);
+      z-index: 9990;
+      background-color: #000000;
+      display: none;
       align-items: center;
-      justify-items: center;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: all;
     }
-    .watermark-item {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      color: #FAFAFA;
-      transform: rotate(-28deg);
-      white-space: nowrap;
-      letter-spacing: 0.04em;
+    body.blackout-active #blackout-shield {
+      display: flex !important;
     }
 
-    /* Pulse animation for REC dot */
+    /* Canvas Watermark Layer (Chống xóa/ẩn) */
+    #watermark-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 35;
+    }
+
     @keyframes recPulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.25; }
@@ -113,36 +114,48 @@
       animation: recPulse 1.4s infinite ease-in-out;
     }
 
-    /* Smooth transitions */
-    .panel-transition {
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    /* Hide print output */
+    /* Chặn hoàn toàn thao tác In / Lưu PDF */
     @media print {
+      html, body {
+        background: #000000 !important;
+      }
       body * {
         display: none !important;
+        visibility: hidden !important;
       }
       body::after {
-        content: "K12Online Security: Nội dung bài thi được bảo vệ, không thể in.";
+        content: "K12ONLINE SECURITY: NỘI DUNG BÀI THI ĐƯỢC BẢO VỆ — CẤM IN HOẶC LƯU PDF.";
         display: block !important;
-        color: #000;
-        padding: 40px;
-        font-family: sans-serif;
+        visibility: visible !important;
+        color: #FFFFFF;
+        background: #000000;
+        padding: 48px;
+        font-family: monospace;
+        font-size: 16px;
+        text-align: center;
       }
     }
   </style>
 </head>
 <body class="bg-obsidian-bg text-obsidian-text antialiased selection:bg-white selection:text-black">
 
-  <!-- Dynamic Watermark Overlay (visible only in Exam Room) -->
-  <div id="watermark-layer" class="hidden" aria-hidden="true"></div>
+  <!-- Dynamic Canvas Watermark Overlay (visible only in Exam Room) -->
+  <canvas id="watermark-canvas" class="hidden" aria-hidden="true"></canvas>
+
+  <!-- Pure Black Anti-Screenshot Blackout Shield -->
+  <div id="blackout-shield" aria-hidden="true">
+    <div id="blackout-label" class="hidden text-center px-6 space-y-2">
+      <div class="font-mono text-xs tracking-widest uppercase text-obsidian-danger border border-obsidian-danger/40 px-3 py-1 rounded inline-block">
+        SECURITY BLACKOUT ACTIVE
+      </div>
+      <p class="text-xs text-zinc-500 font-mono">Màn hình đã được phủ đen để ngăn chụp / quay đề thi.</p>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- SCREEN 1: EXAM GATE & PRE-FLIGHT                                      -->
   <!-- ===================================================================== -->
   <main id="screen-gate" class="min-h-screen flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-    <!-- Top Brand Header -->
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-obsidian-border">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-obsidian-elevated border border-obsidian-border flex items-center justify-center">
@@ -154,7 +167,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">K12Online Secure Exam</h1>
-            <span class="font-mono text-[11px] px-2 py-0.5 rounded border border-obsidian-border bg-obsidian-surface text-obsidian-muted">v4.2 PROCTOR</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded border border-white/20 bg-obsidian-elevated text-white">v5.0 HARDENED</span>
           </div>
           <p class="text-xs text-obsidian-muted mt-0.5">Kiểm tra Sinh học 10 — Chủ đề: Tế bào nhân thực (10 câu hỏi)</p>
         </div>
@@ -172,16 +185,13 @@
       </div>
     </header>
 
-    <!-- Main Gate Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 my-8">
-
       <!-- Left Column: Auth Form + Pre-flight -->
       <div class="lg:col-span-7 space-y-6">
-        <!-- SSO & Exam Auth Card -->
         <section class="bg-obsidian-surface border border-obsidian-border rounded-xl p-5 sm:p-6">
           <div class="flex items-center justify-between mb-5">
             <div>
-              <h2 class="text-sm font-semibold text-white uppercase tracking-wider">1. Xác thực thí sinh & Truy cập bài thi</h2>
+              <h2 class="text-sm font-semibold text-white uppercase tracking-wider">1. Xác thực thí sinh &amp; Truy cập bài thi</h2>
               <p class="text-xs text-obsidian-muted mt-1">Kiểm soát tài khoản SSO, mật khẩu bài thi và khóa phiên duy nhất.</p>
             </div>
             <svg class="w-5 h-5 text-obsidian-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -199,7 +209,7 @@
               </div>
               <div>
                 <label for="input-sso" class="block text-xs font-medium text-obsidian-muted mb-1.5">Mã định danh (SSO ID)</label>
-                <input id="input-sso" type="text" required placeholder="HS20260105" value="HS2026-10A1"
+                <input id="input-sso" type="text" required placeholder="HS20260105" value="HS2026-10A2"
                   class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian-bg border border-obsidian-border text-sm font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-white transition-colors" />
               </div>
             </div>
@@ -223,7 +233,7 @@
               </div>
             </div>
 
-            <!-- Forced Default Password Change Box (Hidden unless 123456 is entered) -->
+            <!-- Forced Default Password Change Box -->
             <div id="force-change-pass-box" class="hidden p-4 rounded-lg bg-obsidian-elevated border border-obsidian-danger/60 space-y-3">
               <div class="flex items-start gap-2.5">
                 <svg class="w-4 h-4 text-obsidian-danger shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -232,7 +242,7 @@
                 </svg>
                 <div class="text-xs">
                   <p class="font-semibold text-obsidian-danger">Phát hiện mật khẩu mặc định (123456)</p>
-                  <p class="text-obsidian-muted mt-0.5">Chính sách SSO K12Online yêu cầu đổi mật khẩu mới tối thiểu 6 ký tự (khác 123456) trước khi vào phòng thi.</p>
+                  <p class="text-obsidian-muted mt-0.5">Chính sách SSO yêu cầu đổi mật khẩu mới tối thiểu 6 ký tự (khác 123456) trước khi vào phòng thi.</p>
                 </div>
               </div>
               <div class="flex flex-col sm:flex-row gap-2">
@@ -253,27 +263,25 @@
               <span id="auth-error-text"></span>
             </div>
 
-            <!-- Primary CTA -->
             <div class="pt-2">
               <button type="submit" id="btn-start-exam"
                 class="w-full py-3.5 px-5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
                 </svg>
-                <span>Vào phòng thi &amp; Bật Toàn Màn Hình</span>
+                <span>Vào phòng thi &amp; Kích hoạt Khiên Bảo Mật</span>
               </button>
             </div>
           </form>
         </section>
 
-        <!-- Pre-flight Technical Check (Group 4) -->
+        <!-- Pre-flight Technical Check -->
         <section class="bg-obsidian-surface border border-obsidian-border rounded-xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-white uppercase tracking-wider">2. Kiểm tra kỹ thuật trước khi thi</h2>
-            <span id="preflight-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-success/10 text-obsidian-success border border-obsidian-success/30">SẴN SÀNG</span>
+            <h2 class="text-sm font-semibold text-white uppercase tracking-wider">2. Kiểm tra môi trường &amp; Anti-Bypass</h2>
+            <span id="preflight-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-success/10 text-obsidian-success border border-obsidian-success/30">AN TOÀN</span>
           </div>
 
-          <!-- Device & Environment Telemetry -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div class="p-2.5 rounded-lg bg-obsidian-bg border border-obsidian-border">
               <div class="text-obsidian-muted text-[11px]">Thiết bị</div>
@@ -284,16 +292,27 @@
               <div id="info-browser" class="font-mono text-white mt-0.5 truncate">—</div>
             </div>
             <div class="p-2.5 rounded-lg bg-obsidian-bg border border-obsidian-border">
-              <div class="text-obsidian-muted text-[11px]">Độ phân giải</div>
+              <div class="text-obsidian-muted text-[11px]">Màn hình</div>
               <div id="info-res" class="font-mono text-white mt-0.5 truncate">—</div>
             </div>
             <div class="p-2.5 rounded-lg bg-obsidian-bg border border-obsidian-border">
-              <div class="text-obsidian-muted text-[11px]">Phiên đăng nhập</div>
-              <div id="info-session" class="font-mono text-obsidian-success mt-0.5 truncate">Duy nhất</div>
+              <div class="text-obsidian-muted text-[11px]">Toàn vẹn API</div>
+              <div id="info-integrity" class="font-mono text-obsidian-success mt-0.5 truncate">Nguyên bản</div>
             </div>
           </div>
 
-          <!-- Browser Warning (e.g. Coc Coc) -->
+          <!-- Multi-monitor Warning -->
+          <div id="multimonitor-warning" class="hidden p-3 rounded-lg bg-obsidian-danger/10 border border-obsidian-danger/40 text-xs text-obsidian-danger flex items-start gap-2.5">
+            <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            <div>
+              <strong class="block">Phát hiện chế độ đa màn hình (Extended Display):</strong>
+              Hệ thống đã ghi nhận thiết bị kết nối nhiều màn hình vào hồ sơ giám sát. Khuyến nghị ngắt màn hình phụ trước khi làm bài.
+            </div>
+          </div>
+
+          <!-- Browser Warning (Coc Coc) -->
           <div id="coccoc-warning" class="hidden p-3 rounded-lg bg-obsidian-danger/10 border border-obsidian-danger/40 text-xs text-obsidian-danger flex items-start gap-2.5">
             <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -301,25 +320,24 @@
             </svg>
             <div>
               <strong class="block">Cảnh báo trình duyệt Cốc Cốc:</strong>
-              Quảng cáo popup tự bật trên Cốc Cốc có thể làm mất tiêu điểm cửa sổ và kích hoạt cảnh báo vi phạm. Khuyến nghị dùng Chrome, Edge hoặc Safari.
+              Popup tự bật có thể gây mất tiêu điểm và kích hoạt màn hình đen. Khuyến nghị dùng Chrome, Edge hoặc Safari.
             </div>
           </div>
 
-          <!-- Technical Notes List -->
+          <!-- Technical Notes -->
           <div class="space-y-2.5 text-xs text-obsidian-muted leading-relaxed">
             <div class="flex items-start gap-2.5">
               <span class="w-1.5 h-1.5 rounded-full bg-white mt-1.5 shrink-0"></span>
-              <p><strong class="text-white">Tránh tính nhầm vi phạm:</strong> Tắt các tiện ích can thiệp hiển thị (Dark Mode extension, trình chặn popup) trên máy tính. Trên điện thoại, bật <em>Không làm phiền</em> hoặc <em>Chế độ máy bay + Wi-Fi</em> để tránh cuộc gọi/thông báo nổi làm rời giao diện thi.</p>
+              <p><strong class="text-white">Cơ chế Blackout chống chụp màn hình:</strong> Khi bấm <span class="font-mono text-white">PrintScreen</span>, <span class="font-mono text-white">Win+Shift+S</span>, <span class="font-mono text-white">Cmd+Shift+3/4/5</span>, chạm 3 ngón tay trên điện thoại, hoặc rời cửa sổ thi, đề thi sẽ lập tức <strong>phủ đen toàn bộ (#000000)</strong>, xóa bộ nhớ tạm (Clipboard) và tính lỗi gian lận.</p>
             </div>
             <div class="flex items-start gap-2.5">
               <span class="w-1.5 h-1.5 rounded-full bg-obsidian-muted mt-1.5 shrink-0"></span>
-              <p><strong class="text-white">Lưu ý giới hạn Web:</strong> Trình duyệt Web không thể chặn chụp màn hình ở mức hệ điều hành như Mobile App. Thay vào đó, hệ thống kích hoạt lớp màn mờ khi mất tiêu điểm, khóa phím <span class="font-mono text-white">PrintScreen</span>, khóa chuột phải/sao chép và phủ <strong>Watermark động</strong> (Họ tên + Mã đề + IP).</p>
+              <p><strong class="text-white">Chống script can thiệp &amp; tự phục hồi DOM:</strong> Hệ thống liên tục quét tính toàn vẹn của trình duyệt, chặn chia đôi màn hình, chặn DevTools và tự khôi phục lớp bảo vệ nếu bị xóa qua Inspector.</p>
             </div>
           </div>
 
-          <!-- Multi-tab Lock Test Button -->
           <div class="pt-2 border-t border-obsidian-border flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] text-obsidian-muted font-mono">Cơ chế khóa đa thiết bị: BroadcastChannel + Heartbeat</span>
+            <span class="text-[11px] text-obsidian-muted font-mono">Phiên đăng nhập: <strong id="info-session" class="text-obsidian-success">Duy nhất</strong></span>
             <button type="button" id="btn-test-multitab"
               class="text-xs px-3 py-1.5 rounded-md bg-obsidian-elevated border border-obsidian-border text-obsidian-muted hover:text-white hover:border-zinc-500 transition-colors">
               Giả lập xung đột tab thứ 2
@@ -334,8 +352,8 @@
           <button type="button" id="btn-toggle-config"
             class="w-full p-5 flex items-center justify-between text-left hover:bg-obsidian-elevated/50 transition-colors">
             <div>
-              <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Cấu hình của Người ra đề</h2>
-              <p class="text-xs text-obsidian-muted mt-0.5">Tùy chỉnh ngưỡng vi phạm, hình thức thi &amp; khóa đáp án</p>
+              <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Cấu hình Bảo mật &amp; Đề thi</h2>
+              <p class="text-xs text-obsidian-muted mt-0.5">Thiết lập ngưỡng vi phạm &amp; các lớp chống gian lận</p>
             </div>
             <svg id="icon-config-chevron" class="w-4 h-4 text-obsidian-muted transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="6 9 12 15 18 9"/>
@@ -390,8 +408,32 @@
                   class="w-full px-3 py-2 rounded-lg bg-obsidian-bg border border-obsidian-border text-xs font-mono uppercase text-white focus:outline-none focus:border-white" />
               </div>
 
-              <!-- Toggles -->
+              <!-- Hardened Security Toggles -->
               <div class="space-y-2.5 pt-1">
+                <label class="flex items-center justify-between p-3 rounded-lg bg-obsidian-bg border border-obsidian-border cursor-pointer">
+                  <div>
+                    <div class="text-xs font-medium text-white">Khiên Đen Chống Chụp Màn Hình</div>
+                    <div class="text-[11px] text-obsidian-muted">Phủ đen 100%, xóa Clipboard &amp; tính gian lận</div>
+                  </div>
+                  <input id="cfg-blackout" type="checkbox" checked class="w-4 h-4 accent-white rounded cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-lg bg-obsidian-bg border border-obsidian-border cursor-pointer">
+                  <div>
+                    <div class="text-xs font-medium text-white">Anti-DevTools &amp; Anti-Bypass Script</div>
+                    <div class="text-[11px] text-obsidian-muted">Quét Userscript, khóa F12/Inspector &amp; chia đôi màn hình</div>
+                  </div>
+                  <input id="cfg-antidebug" type="checkbox" checked class="w-4 h-4 accent-white rounded cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-lg bg-obsidian-bg border border-obsidian-border cursor-pointer">
+                  <div>
+                    <div class="text-xs font-medium text-white">Strict Mode: Phủ đen khi chuột rời cửa sổ</div>
+                    <div class="text-[11px] text-obsidian-muted">Chặn di chuột lên thanh công cụ chụp ảnh (Desktop)</div>
+                  </div>
+                  <input id="cfg-strict-mouse" type="checkbox" class="w-4 h-4 accent-white rounded cursor-pointer" />
+                </label>
+
                 <label class="flex items-center justify-between p-3 rounded-lg bg-obsidian-bg border border-obsidian-border cursor-pointer">
                   <div>
                     <div class="text-xs font-medium text-white">Trộn câu hỏi &amp; Đảo đáp án A/B/C/D</div>
@@ -415,8 +457,8 @@
     </div>
 
     <footer class="pt-4 border-t border-obsidian-border flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-obsidian-muted font-mono">
-      <span>K12ONLINE ANTI-CHEAT ARCHITECTURE SIMULATION</span>
-      <span>OBSIDIAN MONOCHROME UI • ZERO EXTERNAL TRACKERS</span>
+      <span>K12ONLINE HARDENED ANTI-CHEAT ENGINE v5.0</span>
+      <span>BLACKOUT SHIELD • DOM SELF-HEALING • ANTI-BYPASS</span>
     </footer>
   </main>
 
@@ -424,7 +466,6 @@
   <!-- SCREEN 2: PROCTORED EXAM ROOM                                         -->
   <!-- ===================================================================== -->
   <div id="screen-exam" class="hidden min-h-screen flex flex-col exam-protected">
-    <!-- Sticky Top Header -->
     <header class="sticky top-0 z-40 bg-obsidian-bg/95 backdrop-blur border-b border-obsidian-border">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <!-- Left: Exam Meta -->
@@ -462,15 +503,18 @@
       </div>
     </header>
 
-    <!-- Main Exam Content Wrapper (blurred on violation) -->
     <div id="exam-content-wrapper" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
-
-      <!-- Left/Main Area: Questions -->
+      <!-- Questions Column -->
       <div class="lg:col-span-8 xl:col-span-9 space-y-5 order-2 lg:order-1">
-        <!-- Toolbar: View Mode & Progress -->
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-obsidian-border">
-          <div class="text-xs text-obsidian-muted">
-            Đã trả lời: <strong id="progress-answered" class="font-mono text-white">0 / 10</strong> câu
+          <div class="flex items-center gap-3">
+            <div class="text-xs text-obsidian-muted">
+              Đã trả lời: <strong id="progress-answered" class="font-mono text-white">0 / 10</strong> câu
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] px-2 py-0.5 rounded bg-obsidian-surface border border-obsidian-border text-obsidian-success">
+              <span class="w-1.5 h-1.5 rounded-full bg-obsidian-success"></span>
+              SHIELD ACTIVE
+            </span>
           </div>
           <div class="flex items-center gap-1 p-1 rounded-lg bg-obsidian-surface border border-obsidian-border">
             <button type="button" id="btn-view-single" class="px-3 py-1 rounded-md text-xs font-medium bg-white text-black transition-colors">Từng câu</button>
@@ -478,10 +522,8 @@
           </div>
         </div>
 
-        <!-- Question Container -->
         <div id="question-container" class="space-y-5"></div>
 
-        <!-- Single-view Pagination -->
         <div id="single-view-nav" class="flex items-center justify-between pt-2">
           <button type="button" id="btn-prev-q"
             class="px-4 py-2.5 rounded-lg bg-obsidian-surface border border-obsidian-border text-xs font-medium text-white hover:bg-obsidian-elevated disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-2">
@@ -496,14 +538,13 @@
         </div>
       </div>
 
-      <!-- Right Sidebar: Navigator, Virtual Classroom, Live Log -->
+      <!-- Right Sidebar -->
       <aside class="lg:col-span-4 xl:col-span-3 space-y-5 order-1 lg:order-2">
-
-        <!-- Virtual Classroom Proctoring Widget (Shown if enabled) -->
+        <!-- Virtual Classroom Proctoring Widget -->
         <div id="proctor-widget" class="hidden bg-obsidian-surface border border-obsidian-border rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-white uppercase tracking-wider">Lớp học ảo</span>
-            <span id="proctor-rec-badge" class="font-mono text-[11px] text-obsidian-danger flex items-center gap-1.5">
+            <span class="font-mono text-[11px] text-obsidian-danger flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-obsidian-danger rec-dot"></span>REC
             </span>
           </div>
@@ -513,7 +554,6 @@
               Đang kết nối Camera &amp; Micro...
             </div>
           </div>
-          <!-- Mic Level Meter -->
           <div class="space-y-1">
             <div class="flex items-center justify-between text-[11px] font-mono text-obsidian-muted">
               <span>MICRO LEVEL</span>
@@ -550,11 +590,8 @@
               <polyline points="6 9 12 15 18 9"/>
             </svg>
           </button>
-          <div id="live-log-body" class="hidden border-t border-obsidian-border p-3 max-h-56 overflow-y-auto space-y-2 font-mono text-[11px]">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="live-log-body" class="hidden border-t border-obsidian-border p-3 max-h-56 overflow-y-auto space-y-2 font-mono text-[11px]"></div>
         </div>
-
       </aside>
     </div>
   </div>
@@ -563,7 +600,6 @@
   <!-- SCREEN 3: SUBMISSION REPORT & ANSWER LOCK                             -->
   <!-- ===================================================================== -->
   <main id="screen-report" class="hidden min-h-screen py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-6">
-    <!-- Report Header -->
     <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-obsidian-border">
       <div>
         <div class="flex items-center gap-2.5">
@@ -587,9 +623,7 @@
       </div>
     </header>
 
-    <!-- Score & Metadata Summary -->
     <section class="grid grid-cols-1 md:grid-cols-12 gap-4">
-      <!-- Score Card -->
       <div class="md:col-span-4 bg-obsidian-surface border border-obsidian-border rounded-xl p-6 flex flex-col justify-between">
         <span class="text-xs uppercase tracking-wider text-obsidian-muted font-semibold">Kết quả bài làm</span>
         <div class="my-4">
@@ -605,7 +639,6 @@
         </div>
       </div>
 
-      <!-- Candidate & Technical Telemetry -->
       <div class="md:col-span-8 bg-obsidian-surface border border-obsidian-border rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
         <div>
           <span class="text-obsidian-muted block text-[11px]">Thí sinh / SSO ID</span>
@@ -624,7 +657,7 @@
           <strong id="rep-ip" class="font-mono text-white font-medium mt-0.5 block">—</strong>
         </div>
         <div>
-          <span class="text-obsidian-muted block text-[11px]">Session Token</span>
+          <span class="text-obsidian-muted block text-[11px]">Session Token &amp; Integrity</span>
           <strong id="rep-session" class="font-mono text-obsidian-muted font-normal mt-0.5 block truncate">—</strong>
         </div>
         <div>
@@ -634,7 +667,6 @@
       </div>
     </section>
 
-    <!-- Violation History Table -->
     <section class="bg-obsidian-surface border border-obsidian-border rounded-xl overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-obsidian-border flex items-center justify-between">
         <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Lịch sử vi phạm bảo mật</h2>
@@ -655,14 +687,12 @@
       </div>
     </section>
 
-    <!-- Answer Key Lock & Review Section (Group 3) -->
     <section class="bg-obsidian-surface border border-obsidian-border rounded-xl overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-obsidian-border flex items-center justify-between">
         <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Đối chiếu đáp án chi tiết</h2>
         <span id="rep-lock-badge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-bg border border-obsidian-border text-obsidian-muted">ĐANG KHÓA</span>
       </div>
 
-      <!-- Lock Overlay Box -->
       <div id="answer-lock-box" class="p-8 text-center space-y-4">
         <div class="w-12 h-12 rounded-full bg-obsidian-bg border border-obsidian-border mx-auto flex items-center justify-center">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
@@ -671,14 +701,12 @@
           </svg>
         </div>
 
-        <!-- Timed Lock Content -->
         <div id="lock-timed-ui" class="hidden space-y-2">
           <p class="text-sm font-medium text-white">Đáp án đang được khóa theo cấu hình thời gian</p>
           <p class="text-xs text-obsidian-muted">Hệ thống sẽ tự động mở quyền xem lại bài làm và đáp án sau:</p>
           <div id="lock-countdown" class="font-mono text-2xl font-bold text-white pt-1">00:20</div>
         </div>
 
-        <!-- Hard Lock Content -->
         <div id="lock-hard-ui" class="hidden space-y-3 max-w-sm mx-auto">
           <p class="text-sm font-medium text-white">Quyền xem đáp án đang bị khóa hoàn toàn</p>
           <p class="text-xs text-obsidian-muted">Chỉ giáo viên hoặc giám thị mới có thể mở khóa bằng mã quản trị (<span class="font-mono text-white">ADMIN123</span>).</p>
@@ -694,17 +722,16 @@
         </div>
       </div>
 
-      <!-- Unlocked Review List -->
       <div id="answer-review-list" class="hidden divide-y divide-obsidian-border"></div>
     </section>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODALS (NO NATIVE ALERT / CONFIRM)                                    -->
+  <!-- MODALS (Z-INDEX > BLACKOUT SHIELD)                                    -->
   <!-- ===================================================================== -->
 
-  <!-- Violation Warning Modal -->
-  <div id="modal-violation" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Violation Warning Modal (Sits above pitch-black shield) -->
+  <div id="modal-violation" class="hidden fixed inset-0 z-[9995] bg-black/95 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-obsidian-surface border border-obsidian-danger rounded-xl p-6 space-y-4 shadow-2xl">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-lg bg-obsidian-danger/15 border border-obsidian-danger/40 flex items-center justify-center shrink-0">
@@ -714,7 +741,7 @@
           </svg>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-obsidian-danger uppercase tracking-wider">Cảnh báo vi phạm quy chế thi</h3>
+          <h3 class="text-sm font-bold text-obsidian-danger uppercase tracking-wider">Cảnh báo gian lận / Vi phạm quy chế</h3>
           <p id="modal-v-reason" class="text-sm text-white font-medium mt-1">—</p>
         </div>
       </div>
@@ -725,13 +752,13 @@
       <p id="modal-v-remaining" class="text-xs text-obsidian-muted leading-relaxed"></p>
       <button type="button" id="btn-ack-violation"
         class="w-full py-2.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors">
-        Tôi đã hiểu &amp; Quay lại làm bài
+        Tôi đã hiểu &amp; Tắt màn hình đen để làm tiếp
       </button>
     </div>
   </div>
 
   <!-- Confirm Submit Modal -->
-  <div id="modal-confirm-submit" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-confirm-submit" class="hidden fixed inset-0 z-[9995] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-obsidian-surface border border-obsidian-border rounded-xl p-6 space-y-4">
       <h3 class="text-base font-semibold text-white">Xác nhận nộp bài thi?</h3>
       <p id="modal-submit-summary" class="text-xs text-obsidian-muted leading-relaxed"></p>
@@ -748,8 +775,8 @@
     </div>
   </div>
 
-  <!-- Multi-Tab / Multi-Device Conflict Overlay -->
-  <div id="modal-multitab" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+  <!-- Multi-Tab Conflict Overlay -->
+  <div id="modal-multitab" class="hidden fixed inset-0 z-[9999] bg-black flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-obsidian-surface border border-obsidian-danger rounded-xl p-6 space-y-4 text-center">
       <div class="w-12 h-12 rounded-full bg-obsidian-danger/15 border border-obsidian-danger/40 mx-auto flex items-center justify-center">
         <svg class="w-6 h-6 text-obsidian-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -758,7 +785,7 @@
       </div>
       <h3 class="text-base font-bold text-obsidian-danger">Phát hiện đăng nhập đa phiên / đa thiết bị</h3>
       <p class="text-xs text-obsidian-muted leading-relaxed">
-        Tài khoản đang được mở đồng thời trên một tab hoặc thiết bị khác. Hệ thống K12Online đã tạm khóa phiên này và ghi nhận sự kiện bảo mật.
+        Tài khoản đang được mở đồng thời trên một tab hoặc thiết bị khác. Hệ thống đã phủ đen bài thi và ghi nhận vi phạm bảo mật.
       </p>
       <button type="button" id="btn-resolve-multitab"
         class="w-full py-2.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors">
@@ -770,6 +797,11 @@
   <script>
     (() => {
       'use strict';
+
+      // Snapshot nguyên bản các API quan trọng ngay khi trang tải (Anti-Bypass)
+      const NATIVE_HAS_FOCUS = Document.prototype.hasFocus;
+      const NATIVE_HIDDEN_DESC = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+      const NATIVE_VIS_DESC = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
 
       // =========================================================================
       // 1. QUESTION BANK (10 BIOLOGY 10 QUESTIONS - EUKARYOTIC CELLS)
@@ -884,31 +916,46 @@
         phase: 'gate', // 'gate' | 'exam' | 'report'
         sessionId: 'SES-' + Math.random().toString(36).substring(2, 10).toUpperCase(),
         ip: '113.161.72.14 (Fallback)',
+        isMobile: false,
         device: '',
         browser: '',
         resolution: '',
+        multiMonitor: false,
+        apiIntegrityOk: true,
         studentName: '',
         ssoId: '',
         config: {
           maxViolations: 10,
           mode: 'Phân tán',
           durationMinutes: 10,
-          answerPolicy: 'timed', // 'timed' | 'locked' | 'immediate'
+          answerPolicy: 'timed',
           examPassword: 'K12BIO10',
+          blackoutEnabled: true,
+          antiDebugEnabled: true,
+          strictMouseEnabled: false,
           shuffle: true,
           proctorEnabled: false,
         },
         examCode: 'MD-101',
-        questions: [], // Active shuffled/unshuffled questions
-        answers: {},   // { [qIndex]: optionIndex }
-        flagged: {},   // { [qIndex]: boolean }
+        questions: [],
+        answers: {},
+        flagged: {},
         currentQIndex: 0,
-        viewMode: 'single', // 'single' | 'all'
+        viewMode: 'single',
         timeRemaining: 600,
         timeTotal: 600,
         timerInterval: null,
-        violations: [], // { stt, time, type, detail }
+        violations: [],
         lastViolationTs: 0,
+        graceUntil: 0, // Khoảng trễ an toàn khi mới bật Fullscreen
+        baselineWidth: 0,
+        baselineHeight: 0,
+        preemptiveBlackoutTimer: null,
+        watchdogInterval: null,
+        debuggerInterval: null,
+        watermarkInterval: null,
+        domObserver: null,
+        isInternalDomUpdate: false,
         submitReason: '',
         lockCountdownInterval: null,
         mediaStream: null,
@@ -918,11 +965,7 @@
         heartbeatInterval: null,
       };
 
-      // =========================================================================
-      // 3. DOM REFERENCES
-      // =========================================================================
       const $ = (id) => document.getElementById(id);
-
       const screens = {
         gate: $('screen-gate'),
         exam: $('screen-exam'),
@@ -930,7 +973,7 @@
       };
 
       // =========================================================================
-      // 4. UTILITIES
+      // 3. UTILITIES
       // =========================================================================
       function formatTime(sec) {
         const m = Math.floor(Math.max(0, sec) / 60);
@@ -939,8 +982,7 @@
       }
 
       function nowTimeStr() {
-        const d = new Date();
-        return d.toTimeString().split(' ')[0];
+        return new Date().toTimeString().split(' ')[0];
       }
 
       function shuffleArray(arr) {
@@ -957,17 +999,251 @@
         Object.keys(screens).forEach((k) => {
           screens[k].classList.toggle('hidden', k !== name);
         });
-        $('watermark-layer').classList.toggle('hidden', name !== 'exam');
+        const wm = $('watermark-canvas');
+        if (wm) wm.classList.toggle('hidden', name !== 'exam');
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       // =========================================================================
-      // 5. TELEMETRY & PRE-FLIGHT DETECTION (GROUP 2 & 4)
+      // 4. BLACKOUT SHIELD & CLIPBOARD POISONING ENGINE
+      // =========================================================================
+      function engageBlackout(showText = false) {
+        if (!state.config.blackoutEnabled || state.phase !== 'exam') return;
+        state.isInternalDomUpdate = true;
+        document.body.classList.add('blackout-active');
+        const label = $('blackout-label');
+        if (label) label.classList.toggle('hidden', !showText);
+        state.isInternalDomUpdate = false;
+      }
+
+      function releaseBlackout() {
+        state.isInternalDomUpdate = true;
+        document.body.classList.remove('blackout-active');
+        const label = $('blackout-label');
+        if (label) label.classList.add('hidden');
+        state.isInternalDomUpdate = false;
+      }
+
+      function poisonClipboard() {
+        const warningText = `[K12ONLINE SECURITY] Chụp màn hình bị cấm — Thí sinh: ${state.studentName} (${state.ssoId}) | Mã đề: ${state.examCode} | ${nowTimeStr()}`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(warningText).catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // 5. DYNAMIC CANVAS WATERMARK + DOM SELF-HEALING
+      // =========================================================================
+      function drawWatermarkCanvas() {
+        if (state.phase !== 'exam') return;
+        let canvas = $('watermark-canvas');
+        if (!canvas) {
+          canvas = document.createElement('canvas');
+          canvas.id = 'watermark-canvas';
+          canvas.setAttribute('aria-hidden', 'true');
+          document.body.prepend(canvas);
+        }
+
+        state.isInternalDomUpdate = true;
+        canvas.classList.remove('hidden');
+        canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35;display:block;opacity:1;visibility:visible;';
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          state.isInternalDomUpdate = false;
+          return;
+        }
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const label = `${state.studentName} • ${state.ssoId} • ${state.examCode} • ${state.ip} • ${nowTimeStr()}`;
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(250, 250, 250, 0.065)';
+        ctx.textAlign = 'center';
+
+        // Dịch chuyển ngẫu nhiên nhẹ mỗi chu kỳ để chống xóa mờ bằng phần mềm
+        const jitterX = Math.floor(Math.random() * 24) - 12;
+        const jitterY = Math.floor(Math.random() * 24) - 12;
+        const stepX = state.isMobile ? 260 : 340;
+        const stepY = 170;
+
+        for (let y = -100; y < h + 200; y += stepY) {
+          for (let x = -150; x < w + 250; x += stepX) {
+            ctx.save();
+            ctx.translate(x + jitterX, y + jitterY);
+            ctx.rotate(-26 * (Math.PI / 180));
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+          }
+        }
+        state.isInternalDomUpdate = false;
+      }
+
+      function startDomSelfHealing() {
+        stopDomSelfHealing();
+        state.domObserver = new MutationObserver((mutations) => {
+          if (state.phase !== 'exam' || state.isInternalDomUpdate) return;
+
+          let tampered = false;
+          for (const m of mutations) {
+            if (m.type === 'childList') {
+              m.removedNodes.forEach((node) => {
+                if (node.id === 'watermark-canvas' || node.id === 'blackout-shield') {
+                  tampered = true;
+                }
+              });
+            }
+            if (m.type === 'attributes' && (m.target.id === 'watermark-canvas' || m.target.id === 'blackout-shield')) {
+              tampered = true;
+            }
+          }
+
+          if (tampered) {
+            // Tái tạo ngay phần tử bị xóa
+            state.isInternalDomUpdate = true;
+            if (!$('blackout-shield')) {
+              const shield = document.createElement('div');
+              shield.id = 'blackout-shield';
+              document.body.prepend(shield);
+            }
+            drawWatermarkCanvas();
+            state.isInternalDomUpdate = false;
+            recordViolation('Can thiệp DOM / Xóa lớp bảo vệ', 'Phát hiện thao tác sửa hoặc xóa Watermark / Khiên đen qua Inspector', true);
+          }
+        });
+
+        state.domObserver.observe(document.body, {
+          childList: true,
+          subtree: false,
+          attributes: true,
+          attributeFilter: ['style', 'class', 'hidden']
+        });
+
+        const wm = $('watermark-canvas');
+        const shield = $('blackout-shield');
+        if (wm) state.domObserver.observe(wm, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+        if (shield) state.domObserver.observe(shield, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+      }
+
+      function stopDomSelfHealing() {
+        if (state.domObserver) {
+          state.domObserver.disconnect();
+          state.domObserver = null;
+        }
+      }
+
+      // =========================================================================
+      // 6. ANTI-BYPASS, ANTI-DEVTOOLS & SPLIT-SCREEN WATCHDOG
+      // =========================================================================
+      function checkApiIntegrity() {
+        try {
+          const hasFocusNative = Function.prototype.toString.call(document.hasFocus).includes('[native code]') && document.hasFocus === NATIVE_HAS_FOCUS;
+          const hiddenDesc = Object.getOwnPropertyDescriptor(document, 'hidden');
+          const visDesc = Object.getOwnPropertyDescriptor(document, 'visibilityState');
+          const protoHiddenDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+          const protoVisDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+
+          // Nếu có userscript dùng Object.defineProperty(document, 'hidden', ...)
+          if (hiddenDesc || visDesc) return false;
+          if (!hasFocusNative) return false;
+          if (NATIVE_HIDDEN_DESC && protoHiddenDesc && protoHiddenDesc.get !== NATIVE_HIDDEN_DESC.get) return false;
+          if (NATIVE_VIS_DESC && protoVisDesc && protoVisDesc.get !== NATIVE_VIS_DESC.get) return false;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function startSecurityWatchdog() {
+        stopSecurityWatchdog();
+
+        // Watchdog chính: mỗi 300ms quét focus thật, API integrity, DevTools kích thước & Split-Screen
+        state.watchdogInterval = setInterval(() => {
+          if (state.phase !== 'exam') return;
+          const now = Date.now();
+          if (now < state.graceUntil) return;
+
+          // 1. Quét Anti-Bypass Userscript
+          if (state.config.antiDebugEnabled && !checkApiIntegrity()) {
+            state.apiIntegrityOk = false;
+            engageBlackout(false);
+            recordViolation('Can thiệp Script (Anti-Bypass)', 'Phát hiện Userscript/Extension giả mạo trạng thái ẩn tab hoặc tiêu điểm', false);
+            return;
+          }
+
+          // 2. Quét Focus chủ động (vượt qua trường hợp script chặn sự kiện blur)
+          let actuallyFocused = true;
+          try {
+            actuallyFocused = NATIVE_HAS_FOCUS.call(document);
+          } catch (_) {
+            actuallyFocused = document.hasFocus();
+          }
+          if (!actuallyFocused && $('modal-violation').classList.contains('hidden')) {
+            engageBlackout(false);
+            recordViolation('Mất tiêu điểm cửa sổ (Watchdog)', 'Phát hiện cửa sổ thi không còn nằm ở tiêu điểm hệ thống');
+            return;
+          }
+
+          // 3. Quét DevTools (Docking Heuristic trên Desktop)
+          if (state.config.antiDebugEnabled && !state.isMobile) {
+            const widthDiff = Math.abs(window.outerWidth - window.innerWidth);
+            const heightDiff = Math.abs(window.outerHeight - window.innerHeight);
+            if (widthDiff > 175 || heightDiff > 175) {
+              engageBlackout(false);
+              recordViolation('Mở công cụ phát triển (DevTools)', 'Phát hiện bảng DevTools đang mở trong cửa sổ trình duyệt');
+              return;
+            }
+          }
+
+          // 4. Quét Chia đôi màn hình / Thu nhỏ cửa sổ đột ngột (Split-Screen)
+          if (state.config.antiDebugEnabled && state.baselineWidth > 0) {
+            const ratioW = window.innerWidth / state.baselineWidth;
+            const ratioH = window.innerHeight / state.baselineHeight;
+            if (ratioW < 0.76 || (!state.isMobile && ratioH < 0.74)) {
+              engageBlackout(false);
+              recordViolation('Chia đôi màn hình / Thu nhỏ cửa sổ', `Kích thước vùng thi giảm bất thường (${window.innerWidth}x${window.innerHeight})`);
+            }
+          }
+        }, 300);
+
+        // Bẫy Debugger chống mở DevTools dạng cửa sổ rời (Undocked DevTools) mỗi 2.2 giây
+        if (state.config.antiDebugEnabled) {
+          state.debuggerInterval = setInterval(() => {
+            if (state.phase !== 'exam' || Date.now() < state.graceUntil) return;
+            const t0 = performance.now();
+            // Chỉ tạm dừng khi DevTools đang mở; khi đóng chạy ~0ms
+            (function() { return false; })['constructor']('debugger')();
+            const delta = performance.now() - t0;
+            if (delta > 120) {
+              engageBlackout(false);
+              recordViolation('Phát hiện DevTools / Debugger', `Trình duyệt bị tạm dừng bởi trình gỡ lỗi (${Math.round(delta)}ms)`);
+            }
+          }, 2200);
+        }
+      }
+
+      function stopSecurityWatchdog() {
+        clearInterval(state.watchdogInterval);
+        clearInterval(state.debuggerInterval);
+        state.watchdogInterval = null;
+        state.debuggerInterval = null;
+      }
+
+      // =========================================================================
+      // 7. TELEMETRY & PRE-FLIGHT DETECTION
       // =========================================================================
       function detectEnvironment() {
         const ua = navigator.userAgent;
-        const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-        state.device = isMobile ? 'Mobile / Tablet' : 'Desktop / Laptop';
+        state.isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+        state.device = state.isMobile ? 'Mobile / Tablet' : 'Desktop / Laptop';
 
         if (/coc_coc_browser/i.test(ua)) {
           state.browser = 'Cốc Cốc';
@@ -988,6 +1264,21 @@
         $('info-device').textContent = state.device;
         $('info-browser').textContent = state.browser;
         $('info-res').textContent = state.resolution;
+
+        // Kiểm tra đa màn hình
+        if (window.screen && window.screen.isExtended === true) {
+          state.multiMonitor = true;
+          $('multimonitor-warning').classList.remove('hidden');
+        }
+
+        // Kiểm tra tính nguyên bản API trước khi thi
+        state.apiIntegrityOk = checkApiIntegrity();
+        if (!state.apiIntegrityOk) {
+          $('info-integrity').textContent = 'Bị can thiệp!';
+          $('info-integrity').classList.replace('text-obsidian-success', 'text-obsidian-danger');
+          $('preflight-badge').textContent = 'CẢNH BÁO';
+          $('preflight-badge').className = 'font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian-danger/10 text-obsidian-danger border border-obsidian-danger/30';
+        }
       }
 
       async function fetchIP() {
@@ -1000,14 +1291,12 @@
             const data = await res.json();
             if (data && data.ip) state.ip = data.ip;
           }
-        } catch (_) {
-          // Keep fallback IP gracefully
-        }
+        } catch (_) {}
         $('gate-ip').textContent = state.ip;
       }
 
       // =========================================================================
-      // 6. MULTI-TAB / MULTI-DEVICE LOCK (BroadcastChannel + localStorage)
+      // 8. MULTI-TAB / MULTI-DEVICE LOCK
       // =========================================================================
       const LOCK_KEY = 'k12_active_exam_session';
 
@@ -1035,7 +1324,6 @@
           }
         });
 
-        // Heartbeat
         const writeHeartbeat = () => {
           try {
             localStorage.setItem(LOCK_KEY, JSON.stringify({
@@ -1051,11 +1339,11 @@
       function handleMultiTabConflict(detail) {
         $('info-session').textContent = 'Xung đột!';
         $('info-session').classList.replace('text-obsidian-success', 'text-obsidian-danger');
-        $('modal-multitab').classList.remove('hidden');
-
         if (state.phase === 'exam') {
+          engageBlackout(false);
           recordViolation('Đăng nhập đa phiên / Mở tab thứ 2', detail, true);
         }
+        $('modal-multitab').classList.remove('hidden');
       }
 
       $('btn-test-multitab').addEventListener('click', () => {
@@ -1072,13 +1360,11 @@
       });
 
       // =========================================================================
-      // 7. GATE CONFIGURATION & AUTHENTICATION
+      // 9. GATE CONFIGURATION & AUTHENTICATION
       // =========================================================================
       $('btn-toggle-config').addEventListener('click', () => {
-        const body = $('teacher-config-body');
-        const icon = $('icon-config-chevron');
-        body.classList.toggle('hidden');
-        icon.classList.toggle('rotate-180');
+        $('teacher-config-body').classList.toggle('hidden');
+        $('icon-config-chevron').classList.toggle('rotate-180');
       });
 
       document.querySelectorAll('.cfg-maxv').forEach((btn) => {
@@ -1099,10 +1385,8 @@
         $('gate-pass-hint').textContent = val;
       });
 
-      // Default SSO Password Check ("123456")
       $('input-account-pass').addEventListener('input', (e) => {
-        const isDefault = e.target.value === '123456';
-        $('force-change-pass-box').classList.toggle('hidden', !isDefault);
+        $('force-change-pass-box').classList.toggle('hidden', e.target.value !== '123456');
       });
 
       $('btn-confirm-new-pass').addEventListener('click', () => {
@@ -1138,6 +1422,9 @@
         state.config.durationMinutes = parseInt($('cfg-duration').value, 10);
         state.config.answerPolicy = $('cfg-answer-policy').value;
         state.config.examPassword = ($('cfg-exam-pass').value.trim() || 'K12BIO10').toUpperCase();
+        state.config.blackoutEnabled = $('cfg-blackout').checked;
+        state.config.antiDebugEnabled = $('cfg-antidebug').checked;
+        state.config.strictMouseEnabled = $('cfg-strict-mouse').checked;
         state.config.shuffle = $('cfg-shuffle').checked;
         state.config.proctorEnabled = $('cfg-proctor').checked;
 
@@ -1165,7 +1452,7 @@
       });
 
       // =========================================================================
-      // 8. EXAM INITIALIZATION & RENDERING
+      // 10. EXAM INITIALIZATION & RENDERING
       // =========================================================================
       function buildExamQuestions() {
         const base = state.config.shuffle ? shuffleArray(QUESTION_BANK) : [...QUESTION_BANK];
@@ -1176,26 +1463,12 @@
         }));
       }
 
-      function buildWatermark() {
-        const layer = $('watermark-layer');
-        layer.innerHTML = '';
-        const text = `${state.studentName} • ${state.examCode} • ${state.ip}`;
-        for (let i = 0; i < 12; i++) {
-          const div = document.createElement('div');
-          div.className = 'watermark-item';
-          div.textContent = text;
-          layer.appendChild(div);
-        }
-      }
-
       async function requestFullscreenSafe() {
         try {
           const el = document.documentElement;
           if (el.requestFullscreen) await el.requestFullscreen();
           else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
-        } catch (_) {
-          // Some mobile browsers restrict fullscreen; continue gracefully
-        }
+        } catch (_) {}
       }
 
       async function startExam() {
@@ -1208,11 +1481,10 @@
         state.timeTotal = state.config.durationMinutes * 60;
         state.timeRemaining = state.timeTotal;
         state.viewMode = 'single';
+        state.graceUntil = Date.now() + 2000; // Chống bắt nhầm khi đang chuyển sang Fullscreen
 
         buildExamQuestions();
-        buildWatermark();
 
-        // Update Header
         $('hdr-code').textContent = state.examCode;
         $('hdr-name').textContent = state.studentName;
         $('hdr-mode').textContent = state.config.mode;
@@ -1222,10 +1494,13 @@
         $('hdr-timer-box').classList.remove('border-obsidian-danger', 'text-obsidian-danger');
         $('hdr-timer').textContent = formatTime(state.timeRemaining);
 
-        // Reset Live Log
         $('live-log-body').innerHTML = '';
-        appendLiveLog('Hệ thống', `Bắt đầu phiên thi ${state.examCode} (${state.config.mode})`, false);
+        appendLiveLog('Hệ thống', `Kích hoạt phòng thi ${state.examCode} — Blackout Shield: ${state.config.blackoutEnabled ? 'BẬT' : 'TẮT'}`, false);
+        if (state.multiMonitor) {
+          appendLiveLog('Cảnh báo', 'Thiết bị đang kết nối nhiều màn hình (Extended Display)', true);
+        }
 
+        releaseBlackout();
         showScreen('exam');
         renderNavigator();
         renderQuestions();
@@ -1233,7 +1508,22 @@
 
         await requestFullscreenSafe();
 
-        // Virtual Classroom Proctoring
+        // Ghi nhận kích thước chuẩn sau khi vào Fullscreen
+        setTimeout(() => {
+          if (state.phase === 'exam') {
+            state.baselineWidth = window.innerWidth;
+            state.baselineHeight = window.innerHeight;
+            drawWatermarkCanvas();
+          }
+        }, 700);
+
+        drawWatermarkCanvas();
+        clearInterval(state.watermarkInterval);
+        state.watermarkInterval = setInterval(drawWatermarkCanvas, 5000);
+
+        startDomSelfHealing();
+        startSecurityWatchdog();
+
         if (state.config.proctorEnabled) {
           $('proctor-widget').classList.remove('hidden');
           initProctoringMedia();
@@ -1241,7 +1531,6 @@
           $('proctor-widget').classList.add('hidden');
         }
 
-        // Start Countdown Timer
         clearInterval(state.timerInterval);
         state.timerInterval = setInterval(() => {
           state.timeRemaining -= 1;
@@ -1257,7 +1546,7 @@
       }
 
       // =========================================================================
-      // 9. VIRTUAL CLASSROOM PROCTORING (WEBCAM + MIC LEVEL)
+      // 11. VIRTUAL CLASSROOM PROCTORING (WEBCAM + MIC)
       // =========================================================================
       async function initProctoringMedia() {
         const video = $('proctor-video');
@@ -1273,7 +1562,6 @@
           fallback.classList.add('hidden');
           $('mic-status-text').textContent = 'ACTIVE';
 
-          // Web Audio API Mic Level
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) {
             state.audioContext = new AudioCtx();
@@ -1319,7 +1607,7 @@
       }
 
       // =========================================================================
-      // 10. QUESTION RENDERING & NAVIGATION
+      // 12. QUESTION RENDERING & NAVIGATION
       // =========================================================================
       const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -1369,7 +1657,6 @@
           </div>
         `;
 
-        // Bind option clicks
         card.querySelectorAll('[data-o-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const qIdx = parseInt(btn.dataset.qIdx, 10);
@@ -1381,7 +1668,6 @@
           });
         });
 
-        // Bind flag click
         card.querySelector('[data-flag-idx]').addEventListener('click', () => {
           state.flagged[idx] = !state.flagged[idx];
           renderQuestions();
@@ -1493,14 +1779,17 @@
       }
 
       // =========================================================================
-      // 11. ANTI-CHEATING ENGINE (GROUP 1 — WITH 1200ms DEBOUNCE)
+      // 13. HARDENED ANTI-SCREENSHOT & ANTI-CHEATING ENGINE
       // =========================================================================
       function recordViolation(type, detail, bypassDebounce = false) {
         if (state.phase !== 'exam') return;
 
+        // Luôn bật màn hình đen lập tức trước cả khi xét debounce
+        engageBlackout(false);
+
         const now = Date.now();
-        if (!bypassDebounce && now - state.lastViolationTs < 1200) {
-          return; // Prevent duplicate count between blur & visibilitychange
+        if (!bypassDebounce && now - state.lastViolationTs < 1100) {
+          return;
         }
         state.lastViolationTs = now;
 
@@ -1512,57 +1801,81 @@
         };
         state.violations.push(entry);
 
-        // Update UI Counter
         const count = state.violations.length;
         const max = state.config.maxViolations;
         $('hdr-violations').textContent = `${count} / ${max}`;
         $('hdr-violation-badge').classList.add('border-obsidian-danger', 'text-obsidian-danger');
         appendLiveLog(type, detail, true);
 
-        // Activate Blur Shield
-        document.body.classList.add('blur-shield-active');
-
         if (count >= max) {
           $('modal-violation').classList.add('hidden');
-          document.body.classList.remove('blur-shield-active');
+          releaseBlackout();
           submitExam('TỰ ĐỘNG NỘP DO VƯỢT QUÁ SỐ LẦN VI PHẠM');
           return;
         }
 
-        // Show Violation Modal
         $('modal-v-reason').textContent = `${type} — ${detail}`;
         $('modal-v-count').textContent = `${count} / ${max}`;
-        $('modal-v-remaining').textContent = `Bạn còn ${max - count} lần cảnh báo. Nếu chạm ngưỡng ${max} lần, hệ thống sẽ khóa bài làm và tự động nộp ngay lập tức.`;
+        $('modal-v-remaining').textContent = `Màn hình bài thi đã bị phủ đen để bảo vệ đề. Bạn còn ${max - count} lần cảnh báo trước khi bị cưỡng chế nộp bài.`;
         $('modal-violation').classList.remove('hidden');
       }
 
       $('btn-ack-violation').addEventListener('click', () => {
         $('modal-violation').classList.add('hidden');
-        document.body.classList.remove('blur-shield-active');
+        releaseBlackout();
+        state.graceUntil = Date.now() + 1500;
         if (state.phase === 'exam' && !document.fullscreenElement) {
           requestFullscreenSafe();
         }
       });
 
-      // Event Listeners for Anti-Cheat
+      // 1) Chuyển tab / Thu nhỏ cửa sổ
       document.addEventListener('visibilitychange', () => {
         if (state.phase === 'exam' && document.hidden) {
-          recordViolation('Rời màn hình thi', 'Chuyển tab hoặc thu nhỏ cửa sổ trình duyệt');
+          engageBlackout(false);
+          recordViolation('Rời màn hình thi', 'Chuyển tab, thu nhỏ trình duyệt hoặc khóa màn hình');
         }
       });
 
+      // 2) Mất tiêu điểm (Snipping Tool, chuyển app, thông báo nổi)
       window.addEventListener('blur', () => {
-        if (state.phase === 'exam') {
-          recordViolation('Mất tiêu điểm cửa sổ', 'Chuyển sang ứng dụng khác hoặc tác động ngoài giao diện thi');
+        if (state.phase === 'exam' && Date.now() >= state.graceUntil) {
+          engageBlackout(false);
+          recordViolation('Mất tiêu điểm / Nguy cơ chụp màn hình', 'Mở công cụ chụp ảnh, ứng dụng ngoài hoặc rời giao diện thi');
         }
       });
 
+      // 3) Thoát Fullscreen
       document.addEventListener('fullscreenchange', () => {
-        if (state.phase === 'exam' && !document.fullscreenElement) {
+        if (state.phase === 'exam' && !document.fullscreenElement && Date.now() >= state.graceUntil) {
+          engageBlackout(false);
           recordViolation('Thoát toàn màn hình', 'Thí sinh đã thoát chế độ Fullscreen trong lúc làm bài');
         }
       });
 
+      // 4) Strict Mode: Di chuột rời cửa sổ thi (ngăn bấm icon chụp ảnh ở góc màn hình Desktop)
+      document.documentElement.addEventListener('mouseleave', () => {
+        if (state.phase === 'exam' && state.config.strictMouseEnabled && !state.isMobile) {
+          engageBlackout(true);
+        }
+      });
+      document.documentElement.addEventListener('mouseenter', () => {
+        if (state.phase === 'exam' && state.config.strictMouseEnabled && $('modal-violation').classList.contains('hidden')) {
+          releaseBlackout();
+        }
+      });
+
+      // 5) Chặn cử chỉ chụp màn hình 3 ngón tay trên Mobile (Xiaomi, Oppo, Realme, OnePlus...)
+      document.addEventListener('touchstart', (e) => {
+        if (state.phase === 'exam' && e.touches && e.touches.length >= 3) {
+          e.preventDefault();
+          engageBlackout(false);
+          poisonClipboard();
+          recordViolation('Chụp màn hình (Mobile)', 'Phát hiện cử chỉ chạm 3 ngón tay chụp màn hình', true);
+        }
+      }, { passive: false });
+
+      // 6) Chặn Chuột phải, Copy, Cut, Paste, Chọn chữ, Kéo thả, In
       document.addEventListener('contextmenu', (e) => {
         if (state.phase === 'exam') {
           e.preventDefault();
@@ -1574,34 +1887,109 @@
         document.addEventListener(evt, (e) => {
           if (state.phase === 'exam') {
             e.preventDefault();
+            poisonClipboard();
             recordViolation('Sao chép / Dán nội dung', `Phát hiện thao tác ${evt.toUpperCase()} đề thi`);
           }
         });
       });
 
+      ['dragstart', 'drop', 'selectstart'].forEach((evt) => {
+        document.addEventListener(evt, (e) => {
+          if (state.phase === 'exam') e.preventDefault();
+        });
+      });
+
+      window.addEventListener('beforeprint', () => {
+        if (state.phase === 'exam') {
+          engageBlackout(false);
+          recordViolation('In / Xuất PDF đề thi', 'Phát hiện lệnh in trang trong lúc làm bài', true);
+        }
+      });
+
+      // 7) Chặn Phím chụp màn hình (Chặn phủ đen sớm ngay khi giữ Meta+Shift, xử lý cả keydown và keyup)
+      function triggerScreenshotViolation(comboLabel) {
+        engageBlackout(false);
+        poisonClipboard();
+        recordViolation('Chụp / Quay màn hình', `Phát hiện thao tác ${comboLabel} — Đã phủ đen & xóa Clipboard`, true);
+      }
+
       document.addEventListener('keydown', (e) => {
         if (state.phase !== 'exam') return;
 
         const key = e.key;
+        const code = e.code;
         const ctrlOrMeta = e.ctrlKey || e.metaKey;
 
-        if (key === 'PrintScreen') {
+        // Phủ đen phủ đầu ngay lập tức nếu giữ Win/Cmd + Shift (chuẩn bị bấm S / 3 / 4 / 5)
+        if ((e.metaKey && e.shiftKey) || key === 'PrintScreen' || code === 'PrintScreen') {
+          engageBlackout(false);
+          clearTimeout(state.preemptiveBlackoutTimer);
+        }
+
+        // Windows/Linux PrintScreen
+        if (key === 'PrintScreen' || code === 'PrintScreen') {
           e.preventDefault();
-          recordViolation('Chụp màn hình', 'Phát hiện nhấn phím PrintScreen');
-        } else if (key === 'F12') {
+          triggerScreenshotViolation(e.altKey ? 'Alt+PrintScreen' : 'PrintScreen');
+          return;
+        }
+
+        // Windows Snipping Tool (Win+Shift+S) & macOS Screenshot (Cmd+Shift+3/4/5/6)
+        if (e.metaKey && e.shiftKey && ['s', 'S', '3', '4', '5', '6'].includes(key)) {
+          e.preventDefault();
+          triggerScreenshotViolation(`Meta+Shift+${key.toUpperCase()}`);
+          return;
+        }
+
+        // Windows Xbox Game Bar quay màn hình (Win+G / Win+Alt+R)
+        if (e.metaKey && (['g', 'G'].includes(key) || (e.altKey && ['r', 'R'].includes(key)))) {
+          e.preventDefault();
+          triggerScreenshotViolation(`Quay màn hình (Meta+${e.altKey ? 'Alt+' : ''}${key.toUpperCase()})`);
+          return;
+        }
+
+        // DevTools & Source shortcuts
+        if (key === 'F12') {
           e.preventDefault();
           recordViolation('Mở công cụ phát triển', 'Phát hiện nhấn phím F12 (DevTools)');
-        } else if (ctrlOrMeta && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(key)) {
+        } else if (ctrlOrMeta && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c', 'K', 'k'].includes(key)) {
           e.preventDefault();
-          recordViolation('Mở công cụ phát triển', `Phát hiện tổ hợp phím Ctrl+Shift+${key.toUpperCase()}`);
-        } else if (ctrlOrMeta && ['u', 'U', 'c', 'C', 'p', 'P', 's', 'S'].includes(key)) {
+          recordViolation('Mở công cụ phát triển', `Phát hiện tổ hợp phím Ctrl/Cmd+Shift+${key.toUpperCase()}`);
+        } else if (ctrlOrMeta && ['u', 'U', 'c', 'C', 'p', 'P', 's', 'S', 'a', 'A'].includes(key)) {
           e.preventDefault();
-          recordViolation('Phím tắt bị cấm', `Phát hiện tổ hợp phím Ctrl+${key.toUpperCase()}`);
+          recordViolation('Phím tắt bị cấm', `Phát hiện tổ hợp phím Ctrl/Cmd+${key.toUpperCase()}`);
+        }
+      }, true);
+
+      // Rất nhiều hệ điều hành Windows chỉ bắn sự kiện KEYUP cho phím PrintScreen
+      document.addEventListener('keyup', (e) => {
+        if (state.phase !== 'exam') return;
+
+        if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
+          e.preventDefault();
+          triggerScreenshotViolation('PrintScreen (KeyUp)');
+          return;
+        }
+
+        // Nếu người dùng nhả phím Meta/Shift mà không bấm phím chụp (chỉ lỡ chạm)
+        if ((e.key === 'Meta' || e.key === 'Shift') && $('modal-violation').classList.contains('hidden')) {
+          clearTimeout(state.preemptiveBlackoutTimer);
+          state.preemptiveBlackoutTimer = setTimeout(() => {
+            if ($('modal-violation').classList.contains('hidden') && document.hasFocus()) {
+              releaseBlackout();
+            }
+          }, 450);
+        }
+      }, true);
+
+      // Cập nhật lại Watermark khi đổi hướng màn hình hợp lệ (nếu chưa vi phạm)
+      window.addEventListener('resize', () => {
+        if (state.phase === 'exam') {
+          drawWatermarkCanvas();
         }
       });
 
       // =========================================================================
-      // 12. SUBMISSION, GRADING & REPORT (SCREEN 3)
+      // 14. SUBMISSION, GRADING & REPORT (SCREEN 3)
       // =========================================================================
       $('btn-request-submit').addEventListener('click', () => {
         const answered = Object.keys(state.answers).length;
@@ -1625,8 +2013,12 @@
         if (state.phase !== 'exam') return;
 
         clearInterval(state.timerInterval);
+        clearInterval(state.watermarkInterval);
+        stopSecurityWatchdog();
+        stopDomSelfHealing();
         stopProctoringMedia();
-        document.body.classList.remove('blur-shield-active');
+        releaseBlackout();
+
         $('modal-violation').classList.add('hidden');
         $('modal-confirm-submit').classList.add('hidden');
 
@@ -1636,7 +2028,6 @@
 
         state.submitReason = reason;
 
-        // Calculate Score
         let correctCount = 0;
         state.questions.forEach((q, idx) => {
           const chosen = state.answers[idx];
@@ -1647,7 +2038,6 @@
         const score = ((correctCount / state.questions.length) * 10).toFixed(1);
         const spentSec = state.timeTotal - state.timeRemaining;
 
-        // Populate Report Header & Metadata
         const isAutoViolation = reason.includes('VI PHẠM');
         const pill = $('rep-status-pill');
         pill.textContent = isAutoViolation ? 'CƯỠNG CHẾ NỘP BÀI' : 'ĐÃ NỘP BÀI';
@@ -1665,10 +2055,9 @@
         $('rep-code-mode').textContent = `${state.examCode} • Thi ${state.config.mode}`;
         $('rep-time-spent').textContent = `${formatTime(spentSec)} / ${formatTime(state.timeTotal)}`;
         $('rep-ip').textContent = state.ip;
-        $('rep-session').textContent = state.sessionId;
-        $('rep-ua').textContent = `${state.device} • ${state.browser} (${state.resolution})`;
+        $('rep-session').textContent = `${state.sessionId} • API: ${state.apiIntegrityOk ? 'OK' : 'TAMPERED'}`;
+        $('rep-ua').textContent = `${state.device} • ${state.browser} (${state.resolution})${state.multiMonitor ? ' [Multi-Screen]' : ''}`;
 
-        // Populate Violation Table
         const tbody = $('rep-violation-tbody');
         tbody.innerHTML = '';
         if (state.violations.length === 0) {
@@ -1691,13 +2080,12 @@
           });
         }
 
-        // Answer Key Lock Policy
         setupAnswerKeyPolicy();
         showScreen('report');
       }
 
       // =========================================================================
-      // 13. ANSWER KEY LOCK & UNLOCK (GROUP 3)
+      // 15. ANSWER KEY LOCK & UNLOCK
       // =========================================================================
       function setupAnswerKeyPolicy() {
         clearInterval(state.lockCountdownInterval);
@@ -1716,7 +2104,6 @@
           $('rep-lock-badge').textContent = 'KHÓA HOÀN TOÀN';
           $('lock-hard-ui').classList.remove('hidden');
         } else {
-          // Timed lock: 20 seconds
           let remain = 20;
           $('rep-lock-badge').textContent = 'MỞ THEO GIỜ';
           $('lock-timed-ui').classList.remove('hidden');
@@ -1734,8 +2121,7 @@
       }
 
       $('btn-admin-unlock').addEventListener('click', () => {
-        const code = $('input-admin-unlock').value.trim();
-        if (code === 'ADMIN123') {
+        if ($('input-admin-unlock').value.trim() === 'ADMIN123') {
           $('admin-unlock-error').classList.add('hidden');
           unlockAnswerReview();
         } else {
@@ -1782,12 +2168,12 @@
       }
 
       // =========================================================================
-      // 14. EXPORT REPORT (.TXT) & RETAKE
+      // 16. EXPORT REPORT (.TXT) & RETAKE
       // =========================================================================
       $('btn-export-txt').addEventListener('click', () => {
         const lines = [
           '================================================================',
-          '          BIÊN BẢN GIÁM SÁT BÀI THI — K12ONLINE SECURE          ',
+          '       BIÊN BẢN GIÁM SÁT BÀI THI — K12ONLINE HARDENED v5.0      ',
           '================================================================',
           `Thí sinh       : ${state.studentName} (${state.ssoId})`,
           `Mã đề          : ${state.examCode}`,
@@ -1796,9 +2182,11 @@
           `Thời gian làm  : ${$('rep-time-spent').textContent}`,
           `Lý do nộp bài  : ${state.submitReason}`,
           '----------------------------------------------------------------',
-          'THÔNG TIN KỸ THUẬT:',
+          'THÔNG TIN KỸ THUẬT & TOÀN VẸN:',
           `Địa chỉ IP     : ${state.ip}`,
           `Thiết bị       : ${state.device} | ${state.browser} | ${state.resolution}`,
+          `Đa màn hình    : ${state.multiMonitor ? 'CÓ (Cảnh báo)' : 'Không'}`,
+          `Toàn vẹn API   : ${state.apiIntegrityOk ? 'Nguyên bản' : 'PHÁT HIỆN CAN THIỆP SCRIPT'}`,
           `Session Token  : ${state.sessionId}`,
           '----------------------------------------------------------------',
           `LỊCH SỬ VI PHẠM (${state.violations.length} / ${state.config.maxViolations}):`,
@@ -1830,7 +2218,7 @@
       });
 
       // =========================================================================
-      // 15. BOOTSTRAP
+      // 17. BOOTSTRAP
       // =========================================================================
       window.addEventListener('load', () => {
         detectEnvironment();
